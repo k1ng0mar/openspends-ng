@@ -57,8 +57,8 @@ async def extract_data(body: ExtractRequest):
     Returns:
         Structured extraction result with records array
     """
-    if not settings.OPENROUTER_API_KEY:
-        raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY not configured")
+    if not settings.effective_extraction_key:
+        raise HTTPException(status_code=500, detail="No API key configured for extraction (set EXTRACTION_API_KEY or OPENROUTER_API_KEY)")
 
     try:
         result = await extract(
@@ -66,7 +66,7 @@ async def extract_data(body: ExtractRequest):
             input_type=body.input_type,
             source_url=body.source_url,
             data_source=body.data_source,
-            api_key=settings.OPENROUTER_API_KEY,
+            api_key=settings.effective_extraction_key,
             model=settings.EXTRACTION_MODEL,
         )
         return result
@@ -83,14 +83,14 @@ async def extract_text(body: TextExtractRequest):
     
     Accepts pasted document text, copied table data, or any text content.
     """
-    if not settings.OPENROUTER_API_KEY:
-        raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY not configured")
+    if not settings.effective_extraction_key:
+        raise HTTPException(status_code=500, detail="No API key configured for extraction")
 
     try:
         result = await extract_from_text(
             text=body.text,
             source=body.data_source,
-            api_key=settings.OPENROUTER_API_KEY,
+            api_key=settings.effective_extraction_key,
             model=settings.EXTRACTION_MODEL,
         )
         return result
@@ -107,14 +107,14 @@ async def extract_url(body: URLExtractRequest):
     - HTML pages (budget news, procurement portals)
     - PDF documents (budget appropriation bills, audit reports)
     """
-    if not settings.OPENROUTER_API_KEY:
-        raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY not configured")
+    if not settings.effective_extraction_key:
+        raise HTTPException(status_code=500, detail="No API key configured for extraction")
 
     try:
         result = await extract_from_url(
             url=body.url,
             source=body.data_source,
-            api_key=settings.OPENROUTER_API_KEY,
+            api_key=settings.effective_extraction_key,
             model=settings.EXTRACTION_MODEL,
         )
         return result

@@ -25,8 +25,17 @@ class Settings(BaseSettings):
     # OpenRouter
     OPENROUTER_API_KEY: str = ""
 
-    # Extraction
+    # Extraction — separate key to allow using a key with credits for LLM calls
+    # Falls back to OPENROUTER_API_KEY if not set
+    EXTRACTION_API_KEY: str = ""
+
+    # Extraction model
     EXTRACTION_MODEL: str = "openai/gpt-4o-mini"
+
+    @property
+    def effective_extraction_key(self) -> str:
+        """Return the extraction API key, falling back to OpenRouter key."""
+        return self.EXTRACTION_API_KEY or self.OPENROUTER_API_KEY
 
     @property
     def database_url(self) -> str:
