@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # ── Constants ──
 
-EXTRACTION_MODEL = "openai/gpt-4o-mini"
+EXTRACTION_MODEL = "google/gemini-2.0-flash-001"
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
