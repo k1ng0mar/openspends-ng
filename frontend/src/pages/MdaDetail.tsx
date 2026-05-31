@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { api } from '../lib/api';
+import { api, stateName } from '../lib/api';
 
 interface MDA {
   id: number;
@@ -14,7 +14,7 @@ interface Project {
   title: string;
   budget_allocated: number;
   spent: number;
-  state: string;
+  state_id: number;
   status: string;
 }
 
@@ -141,7 +141,7 @@ export default function MdaDetailPage() {
                       return (
                         <tr key={p.id} className="border-b border-selection hover:bg-selection">
                           <td className="py-3 px-4 text-ink-deep">{p.title || `Project ${p.id}`}</td>
-                          <td className="py-3 px-4 text-ink-muted">{p.state || 'N/A'}</td>
+                          <td className="py-3 px-4 text-ink-muted">{stateName(p.state_id) || '—'}</td>
                           <td className="py-3 px-4 text-right font-mono">{formatNaira(p.budget_allocated || 0)}</td>
                           <td className="py-3 px-4 text-right font-mono">{formatNaira(p.spent || 0)}</td>
                           <td className={`py-3 px-4 text-right font-mono ${isOver ? 'text-oxblood' : 'text-forest'}`}>
