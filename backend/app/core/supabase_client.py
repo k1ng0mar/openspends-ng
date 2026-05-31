@@ -108,3 +108,92 @@ class SupabaseClient:
             response.raise_for_status()
             data = response.json()
             return data[0]["count"] if data else 0
+
+    async def get_contracts(
+        self,
+        state_id: Optional[int] = None,
+        mda_id: Optional[int] = None,
+        status: Optional[str] = None,
+        data_source: Optional[str] = None,
+        amount_min: Optional[float] = None,
+        amount_max: Optional[float] = None,
+        search: Optional[str] = None,
+        limit: int = 20,
+        offset: int = 0,
+        sort_by: str = "amount",
+        sort_order: str = "desc",
+    ) -> List[Dict[str, Any]]:
+        """Fetch contracts from Supabase REST API with filters."""
+        params = {
+            "select": "id,ocid,title,mda_id,amount,status,award_date,supplier,"
+                      "procurement_method,location,state_id,data_source,source_hash",
+            "limit": limit,
+            "offset": offset,
+            "order": f"{sort_by}.{sort_order}",
+        }
+
+        if state_id:
+            params["state_id"] = f"eq.{state_id}"
+        if mda_id:
+            params["mda_id"] = f"eq.{mda_id}"
+        if status:
+            params["status"] = f"eq.{status}"
+        if data_source:
+            params["data_source"] = f"eq.{data_source}"
+        if amount_min is not None:
+            params["amount"] = f"gte.{amount_min}"
+        if amount_max is not None:
+            params["amount"] = f"lte.{amount_max}"
+
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{self.url}/rest/v1/contracts",
+                headers=self._headers(),
+                params=params,
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def get_contract_stats(self) -> Dict[str, Any]:
+        """Get aggregate statistics for contracts."""
+        stats = {"total": 0, "total_amount": None, "avg_amount": None,
+                 "max_amount": None, "source_breakdown": [], "status_breakdown": []}
+
+        async with httpx.AsyncClient() as client:
+            # Total count
+            resp = await client.get(
+                f"{self.url}/rest/v1/contracts",
+                headers=self._headers(),
+                params={"select": "count"}
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                stats["total"] = data[0]["count"] if data else 0
+
+            # Total amount
+            resp = await client.get(
+                f"{self.url}/rest/v1/contracts",
+                headers=self._headers(),
+                params={"select": "amount", "amount": "gt.0", "limit": 10000}
+            )
+            if resp.status_code == 200:
+                amounts = [float(r["amount"]) for r in resp.json() if r.get("amount")]
+                if amounts:
+                    stats["total_amount"] = sum(amounts)
+                    stats["max_amount"] = max(amounts)
+                    stats["avg_amount"] = sum(amounts) / len(amounts)
+
+            # Source breakdown (query each data_source value)
+            for source_val in ["NOCOPO", "World Bank", "IATI"]:
+                resp = await client.get(
+                    f"{self.url}/rest/v1/contracts",
+                    headers=self._headers(),
+                    params={"data_source": f"eq.{source_val}", "select": "count"}
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    count = data[0]["count"] if data else 0
+                    if count > 0:
+                        stats["source_breakdown"].append({"source": source_val, "count": count})
+
+        return stats
