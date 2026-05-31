@@ -98,14 +98,13 @@ class IATIIngestor(BaseIngestor):
             if not isinstance(act, dict):
                 continue
 
-            activity_id = act.get("activity_id", "") or act.get("iati_identifier", "")
+            activity_id = act.get("iati-identifier", "") or act.get("activity_id", "")
             if not activity_id or activity_id in seen_ids:
                 continue
             seen_ids.add(activity_id)
 
             title = (
                 act.get("title", "")
-                or act.get("activity_name", "")
                 or ""
             )
 
@@ -116,16 +115,16 @@ class IATIIngestor(BaseIngestor):
             )
 
             # Amount: use budget or transaction value
-            budget_value = clean_amount(act.get("budget_value"))
+            budget_value = clean_amount(act.get("budget-value"))
             total_tx = act.get("_total_transactions")
             amount = budget_value or (total_tx if total_tx else None)
 
             # Dates
             start_date = normalize_date(
-                act.get("start_actual") or act.get("start_planned")
+                act.get("start-actual") or act.get("start-planned")
             )
             end_date = normalize_date(
-                act.get("end_actual") or act.get("end_planned")
+                act.get("end-actual") or act.get("end-planned")
             )
 
             # Status
@@ -137,11 +136,11 @@ class IATIIngestor(BaseIngestor):
                 "suspended": "abandoned",
                 "planned": "planned",
             }
-            iati_status = (act.get("activity_status") or "").lower()
+            iati_status = (act.get("activity-status-code") or "").lower()
             status = status_map.get(iati_status, "not_started")
 
             # Reporting org (could be MDA hint)
-            reporting_org = act.get("reporting_org") or act.get("reporting_organisation", "")
+            reporting_org = act.get("reporting-org") or act.get("reporting_organisation", "")
 
             # Sector
             sector = act.get("sector", "") or act.get("sector_name", "")
@@ -151,7 +150,7 @@ class IATIIngestor(BaseIngestor):
 
             record = {
                 "title": title[:500] if title else activity_id[:500],
-                "state_id": None,
+                "state_id": 36,
                 "contractor": reporting_org[:300] if reporting_org else None,
                 "budget_allocated": amount,
                 "start_date": start_date,
@@ -170,7 +169,7 @@ class IATIIngestor(BaseIngestor):
         result = {"inserted": 0, "updated": 0, "skipped": 0}
 
         # Only use known columns
-        known_cols = {"title", "contractor", "budget_allocated",
+        known_cols = {"title", "state_id", "contractor", "budget_allocated",
                       "start_date", "end_date", "status", "source"}
         cleaned = [{k: v for k, v in rec.items() if k in known_cols} for rec in records]
 

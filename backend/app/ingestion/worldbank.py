@@ -64,15 +64,15 @@ class WorldBankIngestor(BaseIngestor):
                     logger.warning(f"[WorldBank] Page {page} failed: {e}")
                     break
 
-                # World Bank API returns list: [metadata, results]
-                if isinstance(data, list) and len(data) >= 2:
-                    meta = data[0]
-                    results = data[1]
-                    total_pages = meta.get("pages", 1)
+                # World Bank API returns dict with nested "projects" key
+                if isinstance(data, dict):
+                    results = data.get("projects", {})
+                    meta_total = int(data.get("total", 0))
+                    total_pages = (meta_total // 1000) + 1
 
-                    if isinstance(results, list):
-                        all_projects.extend(results)
-                        logger.info(f"[WorldBank] Page {page}/{total_pages}: {len(results)} projects")
+                    if isinstance(results, dict):
+                        all_projects.extend(results.values())
+                        logger.info(f"[WorldBank] Page {page}: {len(results)} projects")
 
                 page += 1
 
@@ -198,7 +198,8 @@ class WorldBankIngestor(BaseIngestor):
 
         # Only use known columns
         known_cols = {"title", "state_id", "contractor", "budget_allocated",
-                      "start_date", "end_date", "status", "source"}
+                      "start_date", "end_date", "status", "source",
+                      "description"}
         cleaned = [{k: v for k, v in rec.items() if k in known_cols} for rec in records]
 
         chunk_size = 100
