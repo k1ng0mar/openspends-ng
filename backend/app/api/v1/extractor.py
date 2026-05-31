@@ -9,6 +9,7 @@ POST /v1/extract/url — Fetch and extract from URL
 import logging
 
 from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel
 
 from app.services.extractor import (
     extract,
@@ -23,20 +24,35 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/extract", tags=["Extraction"])
 
 
+class ExtractRequest(BaseModel):
+    """Request body for extraction."""
+    input: str
+    input_type: str = "text"
+    source_url: str | None = None
+    data_source: str | None = None
+
+
+class TextExtractRequest(BaseModel):
+    """Request body for text extraction."""
+    text: str
+    data_source: str | None = None
+
+
+class URLExtractRequest(BaseModel):
+    """Request body for URL extraction."""
+    url: str
+    data_source: str | None = None
+
+
 @router.post("", response_model=ExtractionResult)
-async def extract_data(
-    input: str,
-    input_type: str = "text",
-    source_url: str | None = None,
-    data_source: str | None = None,
-):
+async def extract_data(body: ExtractRequest):
     """Extract structured procurement/budget data from any input.
     
     Args:
-        input: Raw text, URL, HTML content, or PDF URL
-        input_type: "text", "url", "pdf_url", or "html"
-        source_url: Explicit source URL (overrides auto-detection)
-        data_source: Explicit data source (overrides auto-detection)
+        body.input: Raw text, URL, HTML content, or PDF URL
+        body.input_type: "text", "url", "pdf_url", or "html"
+        body.source_url: Explicit source URL (overrides auto-detection)
+        body.data_source: Explicit data source (overrides auto-detection)
     
     Returns:
         Structured extraction result with records array
@@ -46,10 +62,10 @@ async def extract_data(
 
     try:
         result = await extract(
-            input_text=input,
-            input_type=input_type,
-            source_url=source_url,
-            data_source=data_source,
+            input_text=body.input,
+            input_type=body.input_type,
+            source_url=body.source_url,
+            data_source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
         )
         return result
@@ -61,10 +77,7 @@ async def extract_data(
 
 
 @router.post("/text", response_model=ExtractionResult)
-async def extract_text(
-    text: str,
-    data_source: str | None = None,
-):
+async def extract_text(body: TextExtractRequest):
     """Extract structured data from raw text.
     
     Accepts pasted document text, copied table data, or any text content.
@@ -74,8 +87,8 @@ async def extract_text(
 
     try:
         result = await extract_from_text(
-            text=text,
-            source=data_source,
+            text=body.text,
+            source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
         )
         return result
@@ -85,10 +98,7 @@ async def extract_text(
 
 
 @router.post("/url", response_model=ExtractionResult)
-async def extract_url(
-    url: str,
-    data_source: str | None = None,
-):
+async def extract_url(body: URLExtractRequest):
     """Fetch and extract structured data from a URL.
     
     Supports:
@@ -100,8 +110,8 @@ async def extract_url(
 
     try:
         result = await extract_from_url(
-            url=url,
-            source=data_source,
+            url=body.url,
+            source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
         )
         return result
