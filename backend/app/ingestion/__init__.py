@@ -191,7 +191,7 @@ class BaseIngestor:
             "kebbi": 21, "kogi": 22, "kwara": 23, "lagos": 24,
             "nasarawa": 25, "niger": 26, "ogun": 27, "ondo": 28,
             "osun": 29, "oyo": 30, "plateau": 31, "rivers": 32,
-            "sokoto": 33, "taraba": 34, "yobe": 35, "zamfara": 37,
+            "sokoto": 33, "taraba": 34, "yobe": 35, "zamfara": 35,
             "fct": 36, "fct abuja": 36, "abuja": 36,
             "federal capital territory": 36,
         }

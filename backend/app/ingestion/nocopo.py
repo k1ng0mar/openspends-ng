@@ -332,7 +332,9 @@ class NocopoIngestor(BaseIngestor):
 
         # Strip unknown columns to match Supabase schema
         known_cols = {"ocid", "title", "mda_id", "amount", "status",
-                      "award_date", "supplier", "source_data"}
+                      "award_date", "supplier", "source_data",
+                      "procurement_method", "location", "state_id",
+                      "source_hash", "data_source"}
         cleaned = []
         for rec in records:
             cleaned.append({k: v for k, v in rec.items() if k in known_cols})
