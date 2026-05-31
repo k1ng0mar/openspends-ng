@@ -332,7 +332,8 @@ def _call_llm(
     with httpx.Client(timeout=120) as client:
         response = client.post(OPENROUTER_URL, headers=headers, json=payload)
         if response.status_code != 200:
-            logger.error(f"OpenRouter error {response.status_code}: {response.text[:500]}")
+            logger.error(f"OpenRouter error {response.status_code}: {response.text[:1000]}")
+            raise ValueError(f"OpenRouter API error ({response.status_code}): {response.text[:300]}")
         response.raise_for_status()
         result = response.json()
 
