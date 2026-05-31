@@ -257,3 +257,52 @@ export function stateName(stateId: number | null | undefined): string {
   if (stateId == null) return '—'
   return NIGERIA_STATES[stateId] || `State ${stateId}`
 }
+
+// ── Contract types ──
+
+export interface Contract {
+  id: number
+  ocid: string | null
+  title: string | null
+  mda_id: number | null
+  amount: number | null
+  status: string | null
+  award_date: string | null
+  supplier: string | null
+  procurement_method: string | null
+  location: string | null
+  state_id: number | null
+  data_source: string | null
+  source_hash: string | null
+}
+
+export interface ContractStats {
+  total_contracts: number
+  total_amount: number | null
+  avg_amount: number | null
+  max_amount: number | null
+  source_breakdown: { source: string; count: number }[]
+  status_breakdown: { status: string; count: number }[]
+}
+
+export async function fetchContracts(params?: {
+  state_id?: number
+  mda_id?: number
+  status?: string
+  data_source?: string
+  amount_min?: number
+  amount_max?: number
+  search?: string
+  page?: number
+  page_size?: number
+  sort_by?: string
+  sort_order?: string
+}): Promise<Contract[]> {
+  const { data } = await api.get<Contract[]>('/contracts/', { params })
+  return data
+}
+
+export async function fetchContractStats(): Promise<ContractStats> {
+  const { data } = await api.get<ContractStats>('/contracts/stats')
+  return data
+}

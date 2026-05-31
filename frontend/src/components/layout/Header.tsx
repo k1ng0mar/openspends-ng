@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react'
-import { fetchProjects, type Project } from '../../lib/api'
+import { fetchProjects, fetchContractStats, type Project } from '../../lib/api'
 
 export default function Header() {
-  const [ticker, setTicker] = useState({ active: 0, over: 0, updated: '' })
+  const [ticker, setTicker] = useState({ active: 0, contracts: 0, over: 0, updated: '' })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchProjects().then((data: Project[]) => {
-      const overUtilized = data.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length
+    Promise.all([
+      fetchProjects().catch(() => [] as Project[]),
+      fetchContractStats().catch(() => ({ total_contracts: 0 })),
+    ]).then(([projects, stats]) => {
+      const overUtilized = projects.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length
       setTicker({
-        active: data.length,
+        active: projects.length,
+        contracts: stats.total_contracts,
         over: overUtilized,
         updated: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
       })
@@ -30,6 +34,7 @@ export default function Header() {
           {[
             { href: '/', label: 'Home' },
             { href: '/projects', label: 'Projects' },
+            { href: '/contracts', label: 'Contracts' },
             { href: '/analytics', label: 'Analysis' },
             { href: '/map', label: 'Map' },
           ].map(({ href, label }) => (
@@ -52,9 +57,15 @@ export default function Header() {
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="flex gap-8 text-data-sm items-center">
             <span className="whitespace-nowrap">
-              <span className="text-ink-faint">TRACKED:</span>
+              <span className="text-ink-faint">PROJECTS:</span>
               <span className="ml-2 text-ivory-surface">
-                {loading ? '...' : `${ticker.active} PROJECTS`}
+                {loading ? '...' : ticker.active.toLocaleString()}
+              </span>
+            </span>
+            <span className="whitespace-nowrap">
+              <span className="text-ink-faint">CONTRACTS:</span>
+              <span className="ml-2 text-ivory-surface">
+                {loading ? '...' : ticker.contracts.toLocaleString()}
               </span>
             </span>
             <span className="whitespace-nowrap">

@@ -6,6 +6,7 @@ import MdaDetailPage from './pages/MdaDetail'
 import ProjectListPage from './pages/ProjectList'
 import AnalyticsPage from './pages/Analytics'
 import MapPage from './pages/Map'
+import ContractsPage from './pages/Contracts'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/projects" element={<ProjectListPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/map" element={<MapPage />} />
+            <Route path="/contracts" element={<ContractsPage />} />
           </Routes>
         </main>
         <Footer />
