@@ -67,6 +67,7 @@ async def extract_data(body: ExtractRequest):
             source_url=body.source_url,
             data_source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
+            model=settings.EXTRACTION_MODEL,
         )
         return result
     except ValueError as e:
@@ -90,6 +91,7 @@ async def extract_text(body: TextExtractRequest):
             text=body.text,
             source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
+            model=settings.EXTRACTION_MODEL,
         )
         return result
     except Exception as e:
@@ -113,6 +115,7 @@ async def extract_url(body: URLExtractRequest):
             url=body.url,
             source=body.data_source,
             api_key=settings.OPENROUTER_API_KEY,
+            model=settings.EXTRACTION_MODEL,
         )
         return result
     except Exception as e:

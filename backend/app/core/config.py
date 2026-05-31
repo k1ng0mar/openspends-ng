@@ -22,8 +22,11 @@ class Settings(BaseSettings):
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
 
-    # OpenRouter (for embeddings)
+    # OpenRouter
     OPENROUTER_API_KEY: str = ""
+
+    # Extraction
+    EXTRACTION_MODEL: str = "openai/gpt-4o-mini"
 
     @property
     def database_url(self) -> str:

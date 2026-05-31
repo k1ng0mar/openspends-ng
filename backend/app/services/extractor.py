@@ -23,7 +23,8 @@ logger = logging.getLogger(__name__)
 
 # ── Constants ──
 
-EXTRACTION_MODEL = "openai/gpt-4o-mini"
+# Default model — overridable via settings
+DEFAULT_MODEL = "openai/gpt-4o-mini"
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -305,7 +306,7 @@ def _build_extraction_prompt(text: str, source_url: Optional[str] = None) -> str
 def _call_llm(
     api_key: str,
     prompt: str,
-    model: str = EXTRACTION_MODEL,
+    model: str = DEFAULT_MODEL,
 ) -> dict:
     """Call OpenRouter API for structured extraction."""
     headers = {
@@ -441,6 +442,7 @@ async def extract(
     source_url: Optional[str] = None,
     data_source: Optional[str] = None,
     api_key: Optional[str] = None,
+    model: str = DEFAULT_MODEL,
 ) -> ExtractionResult:
     """Main extraction pipeline.
     
@@ -475,7 +477,7 @@ async def extract(
     prompt = _build_extraction_prompt(content, source_url)
 
     try:
-        raw_result = _call_llm(api_key, prompt)
+        raw_result = _call_llm(api_key, prompt, model=model)
     except ValueError as e:
         logger.error(f"LLM extraction failed: {e}")
         return ExtractionResult(
@@ -551,18 +553,20 @@ async def extract_from_text(
     text: str,
     source: Optional[str] = None,
     api_key: Optional[str] = None,
+    model: str = DEFAULT_MODEL,
 ) -> ExtractionResult:
     """Extract from raw text."""
-    return await extract(text, "text", data_source=source, api_key=api_key)
+    return await extract(text, "text", data_source=source, api_key=api_key, model=model)
 
 
 async def extract_from_url(
     url: str,
     source: Optional[str] = None,
     api_key: Optional[str] = None,
+    model: str = DEFAULT_MODEL,
 ) -> ExtractionResult:
     """Fetch and extract from a URL (HTML or PDF)."""
-    return await extract(url, "url", source_url=url, data_source=source, api_key=api_key)
+    return await extract(url, "url", source_url=url, data_source=source, api_key=api_key, model=model)
 
 
 async def extract_from_html(
