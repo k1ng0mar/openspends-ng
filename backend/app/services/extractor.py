@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # ── Constants ──
 
-EXTRACTION_MODEL = "google/gemini-2.0-flash-001"
+EXTRACTION_MODEL = "openai/gpt-4o-mini"
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -476,6 +476,16 @@ async def extract(
 
     try:
         raw_result = _call_llm(api_key, prompt)
+    except ValueError as e:
+        logger.error(f"LLM extraction failed: {e}")
+        return ExtractionResult(
+            records=[],
+            document_type="unknown",
+            record_count=0,
+            source_url=source_url,
+            data_source=data_source,
+            warnings=[f"Extraction service unavailable: {str(e)}"],
+        )
     except Exception as e:
         logger.error(f"LLM extraction failed: {e}")
         return ExtractionResult(
