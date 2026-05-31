@@ -327,11 +327,12 @@ def _call_llm(
         ],
         "temperature": 0.05,  # Low temperature for deterministic extraction
         "max_tokens": 8192,
-        "response_format": {"type": "json_object"},
     }
 
     with httpx.Client(timeout=120) as client:
         response = client.post(OPENROUTER_URL, headers=headers, json=payload)
+        if response.status_code != 200:
+            logger.error(f"OpenRouter error {response.status_code}: {response.text[:500]}")
         response.raise_for_status()
         result = response.json()
 
