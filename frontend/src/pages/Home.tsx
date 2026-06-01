@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchProjectStats, fetchContractStats, formatNaira, type ProjectStats, type ContractStats } from '../lib/api'
-import ProjectMap from '../components/map/ProjectMap'
 
 export default function HomePage() {
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null)
@@ -105,7 +104,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* === SOURCES SECTION (every number clickable to source data) === */}
+      {/* === SOURCES SECTION === */}
       <section className="border-b-[1px] border-ink-deep bg-cream-page">
         <div className="max-w-[1200px] mx-auto px-4 py-6">
           <h2 className="font-masthead text-xl text-ink-deep mb-4">Data Sources</h2>
@@ -140,19 +139,6 @@ export default function HomePage() {
               )
             )}
           </div>
-        </div>
-      </section>
-
-      {/* === MAP SECTION === */}
-      <section className="border-b-[1px] border-ink-deep">
-        <div className="max-w-[1200px] mx-auto px-4 py-6">
-          <h2 className="font-masthead text-xl text-ink-deep mb-4">Spatial Ledger</h2>
-          <div className="aspect-[2/1] bg-ink-faint/10">
-            <ProjectMap projects={[]} height="100%" />
-          </div>
-          <p className="text-data-sm text-ink-faint mt-2">
-            Map shows projects with geolocation data. Not all records include coordinates.
-          </p>
         </div>
       </section>
     </div>

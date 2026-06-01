@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { fetchContracts, fetchContractStats, type Contract, type ContractStats, formatNaira, stateName } from '../lib/api'
 
 export default function ContractsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [contracts, setContracts] = useState<Contract[]>([])
   const [stats, setStats] = useState<ContractStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
-  const [sourceFilter, setSourceFilter] = useState<string>('')
+  const [sourceFilter, setSourceFilter] = useState<string>(searchParams.get('source') || '')
   const [sortBy, setSortBy] = useState('amount')
   const pageSize = 20
 
@@ -74,7 +76,7 @@ export default function ContractsPage() {
           <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center">
             <span className="text-label-caps text-ink-muted mr-2">Source:</span>
             <button
-              onClick={() => { setSourceFilter(''); setPage(1) }}
+              onClick={() => { setSourceFilter(''); setPage(1); setSearchParams({}) }}
               className={`px-3 py-1 font-mono text-xs border ${!sourceFilter ? 'bg-ink-deep text-ivory-surface border-ink-deep' : 'border-ink-mid text-ink-mid'}`}
             >
               All
@@ -82,7 +84,7 @@ export default function ContractsPage() {
             {stats.source_breakdown.map(s => (
               <button
                 key={s.source}
-                onClick={() => { setSourceFilter(s.source); setPage(1) }}
+                onClick={() => { setSourceFilter(s.source); setPage(1); setSearchParams({ source: s.source }) }}
                 className={`px-3 py-1 font-mono text-xs border ${sourceFilter === s.source ? 'bg-ink-deep text-ivory-surface border-ink-deep' : 'border-ink-mid text-ink-mid'}`}
               >
                 {s.source} ({s.count.toLocaleString()})

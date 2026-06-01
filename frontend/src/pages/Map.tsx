@@ -49,6 +49,11 @@ export default function MapPage() {
         );
         setMappedCount(projectData.length);
 
+        if (projectData.length === 0) {
+          setLoading(false);
+          return;
+        }
+
         projectData.forEach((p: ProjectPoint) => {
           const isComplete = p.status === 'completed' || p.status === 'complete';
           const color = isComplete ? '#2D5D40' : '#8C2929';

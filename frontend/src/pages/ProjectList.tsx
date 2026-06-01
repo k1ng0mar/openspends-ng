@@ -4,7 +4,7 @@ import { fetchProjects, type Project } from '../lib/api';
 export default function ProjectListPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'over' | 'under'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'incomplete' | 'completed'>('all');
 
   useEffect(() => {
     async function loadData() {
@@ -27,10 +27,11 @@ export default function ProjectListPage() {
     return `₦${amount.toLocaleString()}`;
   };
 
+  const isCompleted = (p: Project) => p.status === 'completed' || p.status === 'complete';
+
   const filteredProjects = projects.filter(p => {
-    if (filter === 'all') return true;
-    const isOver = (p.spent || 0) > (p.budget_allocated || 0) * 1.1;
-    return filter === 'over' ? isOver : !isOver;
+    if (statusFilter === 'all') return true;
+    return statusFilter === 'completed' ? isCompleted(p) : !isCompleted(p);
   });
 
   return (
@@ -41,7 +42,7 @@ export default function ProjectListPage() {
           <div className="text-label-caps text-ink-faint mb-2">PROJECT REGISTRY</div>
           <h1 className="font-masthead text-3xl text-ivory-surface">Capital Projects</h1>
           <p className="text-ink-faint mt-2">
-            Browse all tracked government projects by state, ministry, and budget status.
+            Browse all tracked government projects by state and ministry.
           </p>
         </div>
       </section>
@@ -50,17 +51,17 @@ export default function ProjectListPage() {
       <section className="border-b border-ink-deep bg-ivory-surface">
         <div className="max-w-[1200px] mx-auto px-4 py-4">
           <div className="flex gap-0 divide-x divide-ink-deep">
-            {['all', 'over', 'under'].map((f) => (
+            {(['all', 'incomplete', 'completed'] as const).map((f) => (
               <button
                 key={f}
-                onClick={() => setFilter(f as 'all' | 'over' | 'under')}
+                onClick={() => setStatusFilter(f)}
                 className={`px-4 py-2 text-nav-label transition-colors ${
-                  filter === f
+                  statusFilter === f
                     ? 'bg-ink-deep text-ivory-surface'
                     : 'bg-transparent text-ink-deep hover:bg-selection'
                 }`}
               >
-                {f === 'all' ? 'ALL' : f === 'over' ? 'OVER-UTILIZED' : 'ON TRACK'}
+                {f === 'all' ? 'ALL' : f === 'incomplete' ? 'INCOMPLETE' : 'COMPLETED'}
               </button>
             ))}
           </div>
@@ -98,7 +99,7 @@ export default function ProjectListPage() {
                 </thead>
                 <tbody>
                   {filteredProjects.map((p) => {
-                    const isOver = (p.spent || 0) > (p.budget_allocated || 0) * 1.1;
+                    const done = isCompleted(p);
                     
                     return (
                       <tr key={p.id} className="border-b border-selection hover:bg-selection">
@@ -108,8 +109,8 @@ export default function ProjectListPage() {
                         <td className="py-3 px-4 text-ink-muted">{p.state || 'N/A'}</td>
                         <td className="py-3 px-4 text-right font-mono">{formatNaira(p.budget_allocated || 0)}</td>
                         <td className="py-3 px-4 text-right font-mono">{formatNaira(p.spent || 0)}</td>
-                        <td className={`py-3 px-4 text-center font-mono ${isOver ? 'text-oxblood' : 'text-forest'}`}>
-                          {isOver ? 'OVER' : 'OK'}
+                        <td className={`py-3 px-4 text-center font-mono ${done ? 'text-forest' : 'text-oxblood'}`}>
+                          {done ? 'COMPLETED' : 'INCOMPLETE'}
                         </td>
                       </tr>
                     );

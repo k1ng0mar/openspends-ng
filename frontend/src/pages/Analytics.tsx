@@ -1,9 +1,16 @@
-import { useState, useEffect } from 'react';
-import { fetchProjects, type Project } from '../lib/api';
+import { useState, useEffect, useMemo } from 'react';
+import { fetchProjects, formatNaira, type Project } from '../lib/api';
+
+type SortKey = 'count' | 'allocated' | 'spent' | 'variance';
+type PageSize = 50 | 100 | 250 | 500 | 1000;
 
 export default function AnalyticsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortKey, setSortKey] = useState<SortKey>('allocated');
+  const [sortAsc, setSortAsc] = useState(false);
+  const [pageSize, setPageSize] = useState<PageSize>(50);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     async function loadData() {
@@ -19,30 +26,78 @@ export default function AnalyticsPage() {
     loadData();
   }, []);
 
-  const formatNaira = (amount: number) => {
-    if (amount >= 1e12) return `₦${(amount / 1e12).toFixed(1)}T`;
-    if (amount >= 1e9) return `₦${(amount / 1e9).toFixed(1)}B`;
-    if (amount >= 1e6) return `₦${(amount / 1e6).toFixed(1)}M`;
-    return `₦${amount.toLocaleString()}`;
-  };
-
-  const totalBudget = projects.reduce((acc, p) => acc + (p.budget_allocated || 0), 0);
-  const totalSpent = projects.reduce((acc, p) => acc + (p.spent || 0), 0);
-  const overCount = projects.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length;
+  const totalBudget = useMemo(
+    () => projects.reduce((acc, p) => acc + (p.budget_allocated || 0), 0),
+    [projects]
+  );
+  const totalSpent = useMemo(
+    () => projects.reduce((acc, p) => acc + (p.spent || 0), 0),
+    [projects]
+  );
 
   // Group by MDA
-  const mdaStats = projects.reduce((acc, p) => {
-    const mda = p.mda_name || 'Unknown';
-    if (!acc[mda]) acc[mda] = { allocated: 0, spent: 0, count: 0 };
-    acc[mda].allocated += p.budget_allocated || 0;
-    acc[mda].spent += p.spent || 0;
-    acc[mda].count += 1;
-    return acc;
-  }, {} as Record<string, { allocated: number; spent: number; count: number }>);
+  const mdaRows = useMemo(() => {
+    const stats: Record<string, { allocated: number; spent: number; count: number }> = {};
+    for (const p of projects) {
+      const mda = p.mda_name || 'Unknown';
+      if (!stats[mda]) stats[mda] = { allocated: 0, spent: 0, count: 0 };
+      stats[mda].allocated += p.budget_allocated || 0;
+      stats[mda].spent += p.spent || 0;
+      stats[mda].count += 1;
+    }
+    return Object.entries(stats);
+  }, [projects]);
 
-  const topMDAs = Object.entries(mdaStats)
-    .sort((a, b) => b[1].allocated - a[1].allocated)
-    .slice(0, 10);
+  // Sort MDA rows
+  const sortedRows = useMemo(() => {
+    const sorted = [...mdaRows];
+    sorted.sort((a, b) => {
+      const aStat = a[1];
+      const bStat = b[1];
+      let cmp = 0;
+      switch (sortKey) {
+        case 'count':
+          cmp = aStat.count - bStat.count;
+          break;
+        case 'allocated':
+          cmp = aStat.allocated - bStat.allocated;
+          break;
+        case 'spent':
+          cmp = aStat.spent - bStat.spent;
+          break;
+        case 'variance': {
+          const aVar = aStat.allocated > 0
+            ? Math.abs((aStat.spent - aStat.allocated) / aStat.allocated)
+            : 0;
+          const bVar = bStat.allocated > 0
+            ? Math.abs((bStat.spent - bStat.allocated) / bStat.allocated)
+            : 0;
+          cmp = aVar - bVar;
+          break;
+        }
+      }
+      return sortAsc ? cmp : -cmp;
+    });
+    return sorted;
+  }, [mdaRows, sortKey, sortAsc]);
+
+  // Paginate
+  const pageRows = sortedRows.slice(0, page * pageSize);
+  const showingAll = page * pageSize >= sortedRows.length;
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortAsc(!sortAsc);
+    } else {
+      setSortKey(key);
+      setSortAsc(false);
+    }
+  };
+
+  const SortIcon = ({ column }: { column: SortKey }) => {
+    if (sortKey !== column) return <span className="ml-1 text-ink-faint">&#x2195;</span>;
+    return <span className="ml-1">{sortAsc ? '\u25B2' : '\u25BC'}</span>;
+  };
 
   return (
     <div className="min-h-screen bg-cream-page">
@@ -66,7 +121,7 @@ export default function AnalyticsPage() {
           {/* Summary Stats */}
           <section className="border-b border-ink-deep bg-ivory-surface">
             <div className="max-w-[1200px] mx-auto px-4 py-8">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
                 <div className="p-6">
                   <div className="text-label-caps text-ink-muted mb-2">Total Tracked</div>
                   <div className="text-data-lg text-ink-deep">{projects.length}</div>
@@ -82,32 +137,63 @@ export default function AnalyticsPage() {
                   <div className="text-data-lg text-ink-deep">{formatNaira(totalSpent)}</div>
                   <div className="text-data-sm text-ink-faint mt-1">actual expenditure</div>
                 </div>
-                <div className="p-6">
-                  <div className="text-label-caps text-ink-muted mb-2">Over-Utilized</div>
-                  <div className="text-data-lg text-oxblood">{overCount}</div>
-                  <div className="text-data-sm text-ink-faint mt-1">projects flagged</div>
-                </div>
               </div>
             </div>
           </section>
 
           {/* MDA Breakdown */}
           <section className="max-w-[1200px] mx-auto px-4 py-8">
-            <h2 className="font-masthead text-xl text-ink-deep mb-4">Ministry Breakdown</h2>
-            
+            {/* Controls row */}
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="font-masthead text-xl text-ink-deep">Ministry Breakdown</h2>
+              <div className="flex items-center gap-3">
+                <span className="text-label-caps text-ink-muted">Rows:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => { setPageSize(Number(e.target.value) as PageSize); setPage(1) }}
+                  className="border border-ink-deep bg-ivory-surface px-3 py-1 font-mono text-xs text-ink-deep"
+                >
+                  {[50, 100, 250, 500, 1000].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                  <option value={sortedRows.length}>All ({sortedRows.length})</option>
+                </select>
+              </div>
+            </div>
+
             <div className="border border-ink-deep bg-ivory-surface overflow-x-auto">
               <table className="w-full text-left text-data-sm zebra-stripe">
                 <thead>
                   <tr className="border-b-[3px] border-ink-deep bg-cream-page">
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Ministry / Agency</th>
-                    <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right">Projects</th>
-                    <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right">Allocated</th>
-                    <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right">Spent</th>
-                    <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right">Variance</th>
+                    <th
+                      className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right cursor-pointer hover:bg-selection"
+                      onClick={() => handleSort('count')}
+                    >
+                      Projects<SortIcon column="count" />
+                    </th>
+                    <th
+                      className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right cursor-pointer hover:bg-selection"
+                      onClick={() => handleSort('allocated')}
+                    >
+                      Allocated<SortIcon column="allocated" />
+                    </th>
+                    <th
+                      className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right cursor-pointer hover:bg-selection"
+                      onClick={() => handleSort('spent')}
+                    >
+                      Spent<SortIcon column="spent" />
+                    </th>
+                    <th
+                      className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right cursor-pointer hover:bg-selection"
+                      onClick={() => handleSort('variance')}
+                    >
+                      Variance<SortIcon column="variance" />
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {topMDAs.map(([mda, stats]) => {
+                  {pageRows.map(([mda, stats]) => {
                     const v = stats.allocated > 0 
                       ? ((stats.spent - stats.allocated) / stats.allocated * 100).toFixed(1)
                       : '0.0';
@@ -127,6 +213,31 @@ export default function AnalyticsPage() {
                   })}
                 </tbody>
               </table>
+            </div>
+
+            {/* Pagination */}
+            <div className="mt-6 flex justify-between items-center text-sm text-ink-mid">
+              <span>
+                Showing {pageRows.length} of {sortedRows.length} ministries
+              </span>
+              <div className="flex gap-2 items-center">
+                {!showingAll && page * pageSize < sortedRows.length && (
+                  <button
+                    onClick={() => setPage(p => p + 1)}
+                    className="px-3 py-1 border border-ink-mid font-mono text-xs"
+                  >
+                    Load More ({Math.min(pageSize, sortedRows.length - page * pageSize)})
+                  </button>
+                )}
+                {page > 1 && (
+                  <button
+                    onClick={() => setPage(1)}
+                    className="px-3 py-1 border border-ink-mid font-mono text-xs"
+                  >
+                    Show Less
+                  </button>
+                )}
+              </div>
             </div>
           </section>
 
