@@ -154,6 +154,18 @@ class SupabaseClient:
             response.raise_for_status()
             return response.json()
 
+    async def get_contract(self, contract_id: int) -> Optional[Dict[str, Any]]:
+        """Fetch a single contract by ID."""
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{self.url}/rest/v1/contracts",
+                headers=self._headers(),
+                params={"id": f"eq.{contract_id}", "select": "*"}
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data[0] if data else None
+
     async def get_contract_stats(self) -> Dict[str, Any]:
         """Get aggregate statistics for contracts."""
         stats = {"total": 0, "total_amount": None, "avg_amount": None,

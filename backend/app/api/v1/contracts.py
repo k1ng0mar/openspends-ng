@@ -1,6 +1,6 @@
 """Contract endpoints for NOCOPO procurement data."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from typing import Optional, List
 
 from app.core.config import settings
@@ -94,6 +94,34 @@ async def list_contracts(
         ))
 
     return contracts
+
+
+@router.get("/{contract_id}", response_model=ContractOut)
+async def get_contract(
+    contract_id: int,
+    supabase: SupabaseClient = Depends(get_supabase),
+):
+    """Get full contract detail by ID."""
+    c = await supabase.get_contract(contract_id)
+
+    if not c:
+        raise HTTPException(status_code=404, detail="Contract not found")
+
+    return ContractOut(
+        id=c["id"],
+        ocid=c.get("ocid"),
+        title=c.get("title"),
+        mda_id=c.get("mda_id"),
+        amount=float(c["amount"]) if c.get("amount") else None,
+        status=c.get("status"),
+        award_date=c.get("award_date"),
+        supplier=c.get("supplier"),
+        procurement_method=c.get("procurement_method"),
+        location=c.get("location"),
+        state_id=c.get("state_id"),
+        data_source=c.get("data_source"),
+        source_hash=c.get("source_hash"),
+    )
 
 
 @router.get("/stats", response_model=ContractStats)
