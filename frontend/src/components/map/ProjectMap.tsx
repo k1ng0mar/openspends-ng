@@ -1,5 +1,5 @@
-import { useEffect, useRef, useCallback } from 'react'
-import { createMap, addProjectMarkers, flyToState } from '../../lib/mapbox'
+import { useEffect, useRef, useCallback, useState } from 'react'
+import { createMap, addProjectMarkers } from '../../lib/mapbox'
 import type { Project } from '../../lib/api'
 
 interface ProjectMapProps {
@@ -22,15 +22,18 @@ export default function ProjectMap({
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any | null>(null)
   const markersRef = useRef<any[]>([])
+  const [styleLoaded, setStyleLoaded] = useState(false)
 
+  // Initialize the map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
     const map = createMap(containerRef.current, {
-      style: 'mapbox://styles/mapbox/light-v11', // LIGHT style for Institutional
+      style: 'mapbox://styles/mapbox/light-v11',
     })
 
     map.on('load', () => {
+      setStyleLoaded(true)
       onMapReady?.(map)
     })
 
@@ -41,13 +44,16 @@ export default function ProjectMap({
       markersRef.current = []
       map.remove()
       mapRef.current = null
+      setStyleLoaded(false)
     }
   }, [])
 
+  // Add/update markers whenever style is loaded AND projects change
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !map.isStyleLoaded()) return
+    if (!map || !styleLoaded) return
 
+    // Clear existing markers
     markersRef.current.forEach(m => m.remove())
     markersRef.current = []
 
@@ -55,8 +61,9 @@ export default function ProjectMap({
     if (validProjects.length > 0) {
       markersRef.current = addProjectMarkers(map, validProjects, onProjectClick)
     }
-  }, [projects, onProjectClick])
+  }, [projects, onProjectClick, styleLoaded])
 
+  // Fly to selected state
   useEffect(() => {
     if (selectedState && mapRef.current?.isStyleLoaded()) {
       flyToState(mapRef.current, selectedState)
@@ -130,4 +137,21 @@ export default function ProjectMap({
       </div>
     </div>
   )
+}
+
+function flyToState(map: any, state: string) {
+  const stateCoords: Record<string, [number, number]> = {
+    'Lagos': [3.3792, 6.5244],
+    'Kano': [8.5174, 12.0022],
+    'Rivers': [6.8456, 4.8156],
+    'Kaduna': [7.4300, 10.5105],
+    'Oyo': [3.9470, 7.4500],
+    'FCT': [7.3986, 9.0765],
+    'Katsina': [7.6000, 12.9833],
+    'Borno': [13.1500, 11.8333],
+    'Delta': [6.2000, 5.7500],
+    'Akwa Ibom': [7.9000, 4.9500],
+  }
+  const coords = stateCoords[state] || [8.6753, 9.0820]
+  map.flyTo({ center: coords, zoom: 8, essential: true, duration: 1200 })
 }

@@ -163,9 +163,6 @@ export default function HomePage() {
         <div className="max-w-[1200px] mx-auto px-4 py-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-masthead text-xl text-ink-deep">Project Map</h2>
-            <Link to="/map" className="text-nav-label text-ink-muted hover:text-ink-deep underline underline-offset-2">
-              VIEW FULL MAP
-            </Link>
           </div>
           <div className="aspect-[2/1] border border-ink-deep relative">
             <ProjectMap projects={mapProjects} height="100%" />

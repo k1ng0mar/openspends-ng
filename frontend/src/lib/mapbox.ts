@@ -1,4 +1,7 @@
 import mapboxgl from 'mapbox-gl';
+import { stateName } from './api';
+
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 export const mapbox = mapboxgl;
 
@@ -36,7 +39,7 @@ export function addProjectMarkers(map: mapboxgl.Map, projects: any[], onProjectC
               ${p.title || p.name || 'Unnamed Project'}
             </h3>
             <p style="margin: 4px 0; font-size: 12px; color: #747878;">
-              ${p.state || 'Unknown State'}
+              ${stateName(p.state_id)}
             </p>
             <div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #111111;">
               ₦${(p.spent || p.amount || 0).toLocaleString()}
