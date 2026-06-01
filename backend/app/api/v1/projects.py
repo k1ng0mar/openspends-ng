@@ -25,6 +25,7 @@ async def list_projects(
     status: Optional[str] = Query(None, pattern="^(not_started|in_progress|completed|abandoned)$"),
     mda_id: Optional[int] = None,
     year: Optional[int] = None,
+    source: Optional[str] = None,
     format: str = Query("json", pattern="^(json|geojson)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -37,6 +38,7 @@ async def list_projects(
         state_id=state_id,
         status=status,
         mda_id=mda_id,
+        source=source,
         limit=page_size,
         offset=offset
     )
