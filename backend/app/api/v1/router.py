@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import mdas, budgets, spending, projects, analytics, geocode, pipeline, search, states, extractor, ingestion, contracts
+from app.api.v1 import mdas, budgets, spending, projects, analytics, geocode, pipeline, search, states, extractor, ingestion, contracts, verify
 
 api_router = APIRouter()
 
@@ -18,3 +18,4 @@ api_router.include_router(states.router, prefix="/states", tags=["States"])
 api_router.include_router(extractor.router, prefix="", tags=["Extraction"])
 api_router.include_router(ingestion.router, prefix="", tags=["Ingestion"])
 api_router.include_router(contracts.router, prefix="/contracts", tags=["Contracts"])
+api_router.include_router(verify.router, prefix="", tags=["Verification"])
