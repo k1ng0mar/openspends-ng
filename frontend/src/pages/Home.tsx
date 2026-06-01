@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchProjectStats, fetchContractStats, formatNaira, type ProjectStats, type ContractStats } from '../lib/api'
+import { fetchProjectStats, fetchContractStats, fetchProjects, formatNaira, type ProjectStats, type ContractStats } from '../lib/api'
+import ProjectMap from '../components/map/ProjectMap'
 
 export default function HomePage() {
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null)
   const [contractStats, setContractStats] = useState<ContractStats | null>(null)
+  const [mapProjects, setMapProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [mapLoading, setMapLoading] = useState(true)
 
   useEffect(() => {
     async function loadData() {
@@ -23,6 +26,19 @@ export default function HomePage() {
       }
     }
     loadData()
+
+    // Also load geolocated projects for the mini map
+    async function loadMapData() {
+      try {
+        const data = await fetchProjects({ has_location: true, page_size: 100 })
+        setMapProjects(data || [])
+      } catch (err) {
+        console.error('Failed to load map data:', err)
+      } finally {
+        setMapLoading(false)
+      }
+    }
+    loadMapData()
   }, [])
 
   const projectCount = projectStats?.total_projects || 0
@@ -139,6 +155,24 @@ export default function HomePage() {
               )
             )}
           </div>
+        </div>
+      </section>
+
+      {/* === MAP PREVIEW === */}
+      <section className="border-b-[1px] border-ink-deep">
+        <div className="max-w-[1200px] mx-auto px-4 py-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="font-masthead text-xl text-ink-deep">Project Map</h2>
+            <Link to="/map" className="text-nav-label text-ink-muted hover:text-ink-deep underline underline-offset-2">
+              VIEW FULL MAP
+            </Link>
+          </div>
+          <div className="aspect-[2/1] border border-ink-deep relative">
+            <ProjectMap projects={mapProjects} height="100%" />
+          </div>
+          <p className="text-data-sm text-ink-faint mt-2">
+            {mapLoading ? 'Loading...' : `${mapProjects.filter((p: any) => p.latitude && p.longitude).length} projects with geolocation data`}
+          </p>
         </div>
       </section>
     </div>

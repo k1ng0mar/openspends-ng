@@ -24,6 +24,7 @@ export default function MapPage() {
   const map = useRef<mapboxgl.Map | null>(null);
   const [loading, setLoading] = useState(true);
   const [mappedCount, setMappedCount] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const [showLegend, setShowLegend] = useState(true);
 
   useEffect(() => {
@@ -41,6 +42,13 @@ export default function MapPage() {
 
     map.current.on('load', async () => {
       try {
+        // Also handle errors from the map itself
+        map.current?.on('error', (e: any) => {
+          console.error('Map error:', e.error?.message || e);
+          setError('Map failed to load. Check your connection or Mapbox token.');
+          setLoading(false);
+        });
+
         const { data } = await api.get('/projects', {
           params: { has_location: true, page_size: 100 },
         });
@@ -106,7 +114,7 @@ export default function MapPage() {
       )}
 
       {/* Top-left overlay: count */}
-      {!loading && (
+      {!loading && !error && (
         <div className="absolute top-4 left-4 z-10">
           <div className="border border-ink-deep bg-ivory-surface px-4 py-2">
             <div className="text-data-sm text-ink-deep font-mono">
@@ -114,6 +122,16 @@ export default function MapPage() {
                 ? `${mappedCount} projects mapped`
                 : 'No geolocated projects found'}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Error overlay */}
+      {error && (
+        <div className="absolute inset-0 z-10 bg-cream-page flex items-center justify-center">
+          <div className="text-center border border-ink-deep p-6 bg-ivory-surface max-w-md">
+            <div className="font-masthead text-xl text-oxblood mb-2">Map Error</div>
+            <div className="text-data-sm text-ink-muted">{error}</div>
           </div>
         </div>
       )}

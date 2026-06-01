@@ -137,6 +137,7 @@ export async function fetchProjects(params?: {
   status?: string
   mda_id?: number
   year?: number
+  has_location?: boolean
   format?: 'json' | 'geojson'
   page?: number
   page_size?: number
