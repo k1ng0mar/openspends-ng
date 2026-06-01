@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { api } from '../lib/api';
+import { api, stateName } from '../lib/api';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -9,12 +9,12 @@ interface ProjectPoint {
   id: number;
   name: string;
   title?: string;
+  state_id: number;
   latitude: number;
   longitude: number;
   amount: number;
   budget_allocated?: number;
   spent?: number;
-  state: string;
   mda_name?: string;
   status?: string;
 }
@@ -77,7 +77,7 @@ export default function MapPage() {
           const popup = new mapboxgl.Popup({ offset: 25, closeButton: true }).setHTML(`
             <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px;">
               <div style="font-weight:600;margin-bottom:4px;font-size:13px;">${p.title || p.name || `Project ${p.id}`}</div>
-              <div>${p.state || ''} ${p.mda_name ? '· ' + p.mda_name : ''}</div>
+              <div>${stateName(p.state_id)} ${p.mda_name ? '· ' + p.mda_name : ''}</div>
               <div style="margin-top:4px;">₦${((p.spent || p.amount || 0) / 1e9).toFixed(1)}B</div>
               <div style="color:${isComplete ? '#2D5D40' : '#8C2929'}">${isComplete ? 'COMPLETED' : 'INCOMPLETE'}</div>
             </div>
@@ -99,13 +99,13 @@ export default function MapPage() {
   }, []);
 
   return (
-    <div className="absolute inset-0 bg-cream-page">
+    <div className="absolute inset-0 bg-cream-page pointer-events-none">
       {/* Full-screen map */}
-      <div ref={mapContainer} className="absolute inset-0" />
+      <div ref={mapContainer} className="absolute inset-0 pointer-events-auto" />
 
       {/* Loading overlay */}
       {loading && (
-        <div className="absolute inset-0 z-10 bg-cream-page flex items-center justify-center">
+        <div className="absolute inset-0 z-10 bg-cream-page flex items-center justify-center pointer-events-auto">
           <div className="text-center border border-ink-deep p-6 bg-ivory-surface">
             <div className="font-masthead text-xl text-ink-deep">Loading spatial data...</div>
             <div className="text-data-sm text-ink-muted mt-2">Fetching project coordinates</div>
@@ -115,7 +115,7 @@ export default function MapPage() {
 
       {/* Top-left overlay: count */}
       {!loading && !error && (
-        <div className="absolute top-4 left-4 z-10">
+        <div className="absolute top-4 left-4 z-10 pointer-events-auto">
           <div className="border border-ink-deep bg-ivory-surface px-4 py-2">
             <div className="text-data-sm text-ink-deep font-mono">
               {mappedCount > 0
@@ -128,7 +128,7 @@ export default function MapPage() {
 
       {/* Error overlay */}
       {error && (
-        <div className="absolute inset-0 z-10 bg-cream-page flex items-center justify-center">
+        <div className="absolute inset-0 z-10 bg-cream-page flex items-center justify-center pointer-events-auto">
           <div className="text-center border border-ink-deep p-6 bg-ivory-surface max-w-md">
             <div className="font-masthead text-xl text-oxblood mb-2">Map Error</div>
             <div className="text-data-sm text-ink-muted">{error}</div>
@@ -138,7 +138,7 @@ export default function MapPage() {
 
       {/* Top-right overlay: legend toggle */}
       {!loading && (
-        <div className="absolute top-4 right-4 z-10 flex gap-2">
+        <div className="absolute top-4 right-4 z-10 flex gap-2 pointer-events-auto">
           <button
             onClick={() => setShowLegend(!showLegend)}
             className="border border-ink-deep bg-ivory-surface px-3 py-2 text-nav-label text-ink-deep hover:bg-selection transition-colors"
@@ -149,8 +149,8 @@ export default function MapPage() {
       )}
 
       {/* Legend overlay (bottom-left) */}
-      {!loading && showLegend && (
-        <div className="absolute bottom-6 left-4 z-10 border border-ink-deep bg-ivory-surface px-4 py-3">
+      {!loading && !error && showLegend && (
+        <div className="absolute bottom-6 left-4 z-10 border border-ink-deep bg-ivory-surface px-4 py-3 pointer-events-auto">
           <div className="flex gap-4 text-data-sm">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-forest border border-ink-deep" />
