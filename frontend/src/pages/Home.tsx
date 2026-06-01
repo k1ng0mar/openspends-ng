@@ -6,7 +6,6 @@ import ProjectMap from '../components/map/ProjectMap'
 export default function HomePage() {
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null)
   const [contractStats, setContractStats] = useState<ContractStats | null>(null)
-  const [projects, setProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -149,7 +148,7 @@ export default function HomePage() {
         <div className="max-w-[1200px] mx-auto px-4 py-6">
           <h2 className="font-masthead text-xl text-ink-deep mb-4">Spatial Ledger</h2>
           <div className="aspect-[2/1] bg-ink-faint/10">
-            <ProjectMap projects={projects} height="100%" />
+            <ProjectMap projects={[]} height="100%" />
           </div>
           <p className="text-data-sm text-ink-faint mt-2">
             Map shows projects with geolocation data. Not all records include coordinates.
