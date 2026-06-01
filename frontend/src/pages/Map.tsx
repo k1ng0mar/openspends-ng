@@ -42,7 +42,7 @@ export default function MapPage() {
     map.current.on('load', async () => {
       try {
         const { data } = await api.get('/projects', {
-          params: { has_location: true, page_size: 500 },
+          params: { has_location: true, page_size: 100 },
         });
         const projectData: ProjectPoint[] = (data || []).filter(
           (p: any) => typeof p === 'object' && p.latitude && p.longitude
