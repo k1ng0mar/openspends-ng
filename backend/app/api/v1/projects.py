@@ -3,6 +3,8 @@
 from fastapi import APIRouter, Depends, Query
 from typing import Optional, List
 
+import httpx
+
 from app.core.config import settings
 from app.core.supabase_client import SupabaseClient
 from app.schemas import ProjectOut
@@ -63,6 +65,36 @@ async def list_projects(
         ))
     
     return projects
+
+
+@router.get("/stats")
+async def get_project_stats(
+    supabase: SupabaseClient = Depends(get_supabase),
+):
+    """Get project statistics for the dashboard."""
+    total = await supabase.count_projects()
+
+    # Get source breakdown
+    source_counts = []
+    for source_val in ["NOCOPO", "World Bank", "budget_office", "tracka"]:
+        params = {"source": f"eq.{source_val}", "select": "count"}
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{supabase.url}/rest/v1/projects",
+                headers=supabase._headers(use_service=True),
+                params=params,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                count = data[0]["count"] if data else 0
+                if count > 0:
+                    source_counts.append({"source": source_val, "count": count})
+
+    return {
+        "total_projects": total,
+        "total_budget": None,  # TODO: compute from DB
+        "source_breakdown": source_counts,
+    }
 
 
 @router.get("/{project_id}", response_model=ProjectOut)
