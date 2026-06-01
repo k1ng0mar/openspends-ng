@@ -1,20 +1,18 @@
 import { useState, useEffect } from 'react'
-import { fetchProjects, fetchContractStats, type Project } from '../../lib/api'
+import { fetchProjectStats, fetchContractStats, type ProjectStats } from '../../lib/api'
 
 export default function Header() {
-  const [ticker, setTicker] = useState({ active: 0, contracts: 0, over: 0, updated: '' })
+  const [ticker, setTicker] = useState({ projects: 0, contracts: 0, updated: '' })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([
-      fetchProjects().catch(() => [] as Project[]),
+      fetchProjectStats().catch(() => ({ total_projects: 0 }) as ProjectStats),
       fetchContractStats().catch(() => ({ total_contracts: 0 })),
-    ]).then(([projects, stats]) => {
-      const overUtilized = projects.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length
+    ]).then(([pStats, cStats]) => {
       setTicker({
-        active: projects.length,
-        contracts: stats.total_contracts,
-        over: overUtilized,
+        projects: pStats.total_projects,
+        contracts: cStats.total_contracts || 0,
         updated: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
       })
       setLoading(false)
@@ -33,6 +31,7 @@ export default function Header() {
         <nav className="hidden md:flex gap-0 divide-x divide-ink-deep">
           {[
             { href: '/', label: 'Home' },
+            { href: '/ledger', label: 'Ledger' },
             { href: '/projects', label: 'Projects' },
             { href: '/contracts', label: 'Contracts' },
             { href: '/analytics', label: 'Analysis' },
@@ -52,28 +51,22 @@ export default function Header() {
         <div className="md:hidden" />
       </div>
 
-      {/* Ticker Strip - Live Data */}
+      {/* Ticker Strip - Live Data (numbers are clickable links) */}
       <div className="border-t-[1px] border-b-[1px] border-ink-deep bg-ink-deep text-cream-page py-2 overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="flex gap-8 text-data-sm items-center">
-            <span className="whitespace-nowrap">
+            <a href="/ledger?type=project" className="whitespace-nowrap hover:underline underline-offset-2">
               <span className="text-ink-faint">PROJECTS:</span>
               <span className="ml-2 text-ivory-surface">
-                {loading ? '...' : ticker.active.toLocaleString()}
+                {loading ? '...' : ticker.projects.toLocaleString()}
               </span>
-            </span>
-            <span className="whitespace-nowrap">
+            </a>
+            <a href="/contracts" className="whitespace-nowrap hover:underline underline-offset-2">
               <span className="text-ink-faint">CONTRACTS:</span>
               <span className="ml-2 text-ivory-surface">
                 {loading ? '...' : ticker.contracts.toLocaleString()}
               </span>
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-ink-faint">ALERTS:</span>
-              <span className="ml-2 text-oxblood">
-                {loading ? '...' : `${ticker.over} OVER-UTILIZED`}
-              </span>
-            </span>
+            </a>
             <span className="whitespace-nowrap hidden lg:inline">
               <span className="text-ink-faint">UPDATED:</span>
               <span className="ml-2 text-ivory-surface">

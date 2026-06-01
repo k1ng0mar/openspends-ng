@@ -1,20 +1,22 @@
 import { useState, useEffect } from 'react'
-import { fetchProjects, fetchContractStats, formatNaira, type Project, type ContractStats } from '../lib/api'
+import { Link } from 'react-router-dom'
+import { fetchProjectStats, fetchContractStats, formatNaira, type ProjectStats, type ContractStats } from '../lib/api'
 import ProjectMap from '../components/map/ProjectMap'
 
 export default function HomePage() {
-  const [projects, setProjects] = useState<Project[]>([])
+  const [projectStats, setProjectStats] = useState<ProjectStats | null>(null)
   const [contractStats, setContractStats] = useState<ContractStats | null>(null)
+  const [projects, setProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [projData, cStats] = await Promise.all([
-          fetchProjects({ page_size: 100 }),
+        const [pStats, cStats] = await Promise.all([
+          fetchProjectStats(),
           fetchContractStats(),
         ])
-        setProjects(projData)
+        setProjectStats(pStats)
         setContractStats(cStats)
       } catch (err) {
         console.error('Failed to load home data:', err)
@@ -25,11 +27,10 @@ export default function HomePage() {
     loadData()
   }, [])
 
-  const totalBudget = projects.reduce((acc, p) => acc + (p.budget_allocated || 0), 0)
-  const projectCount = projects.length
+  const projectCount = projectStats?.total_projects || 0
   const contractCount = contractStats?.total_contracts || 0
   const contractTotal = contractStats?.total_amount || 0
-  const overUtilized = projects.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length
+  const sourceBreakdown = projectStats?.source_breakdown || []
 
   return (
     <div className="min-h-screen">
@@ -46,12 +47,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* === STAT GRID === */}
+      {/* === STAT GRID (all numbers clickable to source) === */}
       <section className="border-b-[1px] border-ink-deep bg-cream-page">
         <div className="max-w-[1200px] mx-auto px-4 py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
-            {/* Projects Tracked */}
-            <div className="p-6 bg-ivory-surface">
+            {/* Projects Tracked -> /ledger?type=project */}
+            <Link to="/ledger?type=project" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
               <div className="text-label-caps text-ink-muted mb-2">
                 Projects Tracked
               </div>
@@ -61,10 +62,10 @@ export default function HomePage() {
               <div className="text-data-sm text-ink-faint mt-1">
                 Across federal and state
               </div>
-            </div>
+            </Link>
 
-            {/* Contracts */}
-            <div className="p-6 bg-ivory-surface">
+            {/* Procurement Contracts -> /contracts */}
+            <Link to="/contracts" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
               <div className="text-label-caps text-ink-muted mb-2">
                 Procurement Contracts
               </div>
@@ -72,64 +73,73 @@ export default function HomePage() {
                 {loading ? '---' : contractCount.toLocaleString()}
               </div>
               <div className="text-data-sm text-ink-faint mt-1">
-                value: {formatNaira(contractTotal)}
+                Value: {formatNaira(contractTotal)}
               </div>
-            </div>
+            </Link>
 
-            {/* Total Allocated */}
-            <div className="p-6 bg-ivory-surface">
+            {/* Total Value -> /ledger */}
+            <Link to="/ledger" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
               <div className="text-label-caps text-ink-muted mb-2">
-                Budget Allocated
+                Total Allocated
               </div>
               <div className="text-data-lg text-ink-deep">
-                {loading ? '---' : formatNaira(totalBudget)}
+                {loading ? '---' : formatNaira(contractTotal)}
               </div>
               <div className="text-data-sm text-ink-faint mt-1">
-                Across all tracked projects
+                From all tracked records
               </div>
-            </div>
+            </Link>
 
-            {/* Over-Utilized */}
-            <div className="p-6 bg-ivory-surface">
+            {/* Data Sources -> /ledger */}
+            <Link to="/ledger" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
               <div className="text-label-caps text-ink-muted mb-2">
-                Over-Utilized
+                Data Sources
               </div>
-              <div className="text-data-lg text-oxblood">
-                {loading ? '---' : overUtilized}
+              <div className="text-data-lg text-ink-deep">
+                {loading ? '---' : sourceBreakdown.length}
               </div>
               <div className="text-data-sm text-ink-faint mt-1">
-                Budget variance alerts
+                Active procurement sources
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* === SOURCES SECTION === */}
+      {/* === SOURCES SECTION (every number clickable to source data) === */}
       <section className="border-b-[1px] border-ink-deep bg-cream-page">
         <div className="max-w-[1200px] mx-auto px-4 py-6">
           <h2 className="font-masthead text-xl text-ink-deep mb-4">Data Sources</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="border border-ink-deep p-4">
-              <div className="font-mono text-xs text-ink-muted mb-1">NOCOPO OCDS</div>
-              <div className="font-mono text-2xl text-ink-deep">17,620</div>
-              <div className="text-data-sm text-ink-faint">Federal procurement contracts</div>
-            </div>
-            <div className="border border-ink-deep p-4">
-              <div className="font-mono text-xs text-ink-muted mb-1">World Bank</div>
-              <div className="font-mono text-2xl text-ink-deep">268</div>
-              <div className="text-data-sm text-ink-faint">Nigeria project portfolio</div>
-            </div>
-            <div className="border border-ink-deep p-4">
-              <div className="font-mono text-xs text-ink-muted mb-1">openstates.ng</div>
-              <div className="font-mono text-2xl text-ink-deep">557</div>
-              <div className="text-data-sm text-ink-faint">State budget datasets</div>
-            </div>
-            <div className="border border-ink-deep p-4">
-              <div className="font-mono text-xs text-ink-muted mb-1">IATI</div>
-              <div className="font-mono text-2xl text-ink-deep">50</div>
-              <div className="text-data-sm text-ink-faint">Development aid activities</div>
-            </div>
+            {sourceBreakdown.length > 0 ? (
+              sourceBreakdown.map((s) => (
+                <Link
+                  key={s.source}
+                  to={s.source === 'NOCOPO' ? '/contracts?source=NOCOPO' : `/ledger?source=${encodeURIComponent(s.source)}`}
+                  className="border border-ink-deep p-4 block hover:bg-parchment transition-colors"
+                >
+                  <div className="font-mono text-xs text-ink-muted mb-1">
+                    {sourceLabel(s.source)}
+                  </div>
+                  <div className="font-mono text-2xl text-ink-deep">
+                    {s.count.toLocaleString()}
+                  </div>
+                  <div className="text-data-sm text-ink-faint">
+                    {sourceDesc(s.source)}
+                  </div>
+                </Link>
+              ))
+            ) : (
+              loading ? (
+                <div className="col-span-4 text-ink-muted font-mono text-sm">
+                  Loading source data...
+                </div>
+              ) : (
+                <div className="col-span-4 text-ink-muted font-mono text-sm">
+                  No source data available
+                </div>
+              )
+            )}
           </div>
         </div>
       </section>
@@ -148,4 +158,24 @@ export default function HomePage() {
       </section>
     </div>
   )
+}
+
+function sourceLabel(source: string): string {
+  switch (source) {
+    case 'NOCOPO': return 'NOCOPO OCDS'
+    case 'World Bank': return 'World Bank'
+    case 'budget_office': return 'Budget Office'
+    case 'tracka': return 'Tracka'
+    default: return source
+  }
+}
+
+function sourceDesc(source: string): string {
+  switch (source) {
+    case 'NOCOPO': return 'Federal procurement contracts'
+    case 'World Bank': return 'Nigeria project portfolio'
+    case 'budget_office': return 'Federal budget datasets'
+    case 'tracka': return 'Civic project tracking'
+    default: return 'Public records'
+  }
 }

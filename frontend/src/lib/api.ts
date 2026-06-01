@@ -131,6 +131,7 @@ export async function fetchMDA(id: number): Promise<MDA> {
 }
 
 export async function fetchProjects(params?: {
+  source?: string
   state_id?: number
   lga_id?: number
   status?: string
@@ -304,4 +305,37 @@ export async function fetchContracts(params?: {
 export async function fetchContractStats(): Promise<ContractStats> {
   const { data } = await api.get<ContractStats>('/contracts/stats')
   return data
+}
+
+export async function fetchContract(id: number): Promise<Contract> {
+  const { data } = await api.get<Contract>(`/contracts/${id}`)
+  return data
+}
+
+export interface ProjectStats {
+  total_projects: number
+  total_budget: number | null
+  source_breakdown: { source: string; count: number }[]
+}
+
+export async function fetchProjectStats(): Promise<ProjectStats> {
+  const { data } = await api.get<ProjectStats>('/projects/stats')
+  return data
+}
+
+export function sourceUrl(source: string, externalId?: string | null): string | null {
+  switch (source) {
+    case 'NOCOPO':
+      if (externalId) return `https://www.open-contracting.org/data/${externalId}`
+      return 'https://data.open-contracting.org/en/publication/64/'
+    case 'World Bank':
+      if (externalId) return `https://projects.worldbank.org/en/projects-operations/project-detail/${externalId}`
+      return 'https://projects.worldbank.org/en/projects-operations/projects-tab?countrycode_exact=NG'
+    case 'budget_office':
+      return 'https://www.budgetoffice.gov.ng/'
+    case 'tracka':
+      return 'https://tracka.ng/'
+    default:
+      return null
+  }
 }

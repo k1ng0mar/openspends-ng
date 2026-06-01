@@ -23,6 +23,8 @@
   --color-ink-body: #1C1B1B;         /* Primary body text */
   --color-ink-muted: #747878;        /* Secondary text, metadata */
   --color-ink-faint: #BDB8AD;        /* Disabled, placeholder */
+  --color-parchment: #E5E0D8;        /* Hover state, active selection */
+  --color-ink-mid: #555555;          /* Medium emphasis, secondary borders */
   
   /* === SEMANTIC ACCENTS === */
   --color-oxblood: #8C2929;          /* Warnings, over-utilization */
