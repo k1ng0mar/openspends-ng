@@ -96,6 +96,23 @@ async def list_contracts(
     return contracts
 
 
+@router.get("/stats", response_model=ContractStats)
+async def get_contract_stats(
+    supabase: SupabaseClient = Depends(get_supabase),
+):
+    """Get aggregate statistics for contracts."""
+    stats = await supabase.get_contract_stats()
+
+    return ContractStats(
+        total_contracts=stats.get("total", 0),
+        total_amount=stats.get("total_amount"),
+        avg_amount=stats.get("avg_amount"),
+        max_amount=stats.get("max_amount"),
+        source_breakdown=stats.get("source_breakdown", []),
+        status_breakdown=stats.get("status_breakdown", []),
+    )
+
+
 @router.get("/{contract_id}", response_model=ContractOut)
 async def get_contract(
     contract_id: int,
@@ -121,21 +138,4 @@ async def get_contract(
         state_id=c.get("state_id"),
         data_source=c.get("data_source"),
         source_hash=c.get("source_hash"),
-    )
-
-
-@router.get("/stats", response_model=ContractStats)
-async def get_contract_stats(
-    supabase: SupabaseClient = Depends(get_supabase),
-):
-    """Get aggregate statistics for contracts."""
-    stats = await supabase.get_contract_stats()
-
-    return ContractStats(
-        total_contracts=stats.get("total", 0),
-        total_amount=stats.get("total_amount"),
-        avg_amount=stats.get("avg_amount"),
-        max_amount=stats.get("max_amount"),
-        source_breakdown=stats.get("source_breakdown", []),
-        status_breakdown=stats.get("status_breakdown", []),
     )
