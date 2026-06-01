@@ -118,26 +118,26 @@ export default function ContractsPage() {
                 contracts.map(c => (
                   <tr key={c.id} className="border-b border-ink-mid/20 hover:bg-parchment">
                     <td className="py-3 pr-4 max-w-[350px]">
-                      <div className="font-body text-sm text-ink-deep truncate">{c.title || '—'}</div>
+                      <div className="font-body text-sm text-ink-deep truncate">{c.title || '-'}</div>
                       <div className="font-mono text-xs text-ink-faint">{c.ocid?.slice(-16) || ''}</div>
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-sm text-ink-deep whitespace-nowrap">
-                      {c.amount ? formatNaira(c.amount) : '—'}
+                      {c.amount ? formatNaira(c.amount) : '-'}
                     </td>
-                    <td className="py-3 pr-4 text-sm text-ink-deep max-w-[200px] truncate">{c.supplier || '—'}</td>
+                    <td className="py-3 pr-4 text-sm text-ink-deep max-w-[200px] truncate">{c.supplier || '-'}</td>
                     <td className="py-3 pr-4 font-mono text-xs text-ink-mid">{stateName(c.state_id)}</td>
-                    <td className="py-3 pr-4 font-mono text-xs text-ink-mid">{(c.procurement_method || '—').slice(0, 20)}</td>
+                    <td className="py-3 pr-4 font-mono text-xs text-ink-mid">{(c.procurement_method || '-').slice(0, 20)}</td>
                     <td className="py-3 pr-4">
                       <span className={`font-mono text-xs px-1.5 py-0.5 ${
                         c.status === 'active' || c.status === 'awarded' ? 'text-forest bg-forest/10' :
                         c.status === 'complete' || c.status === 'completed' ? 'text-ink-muted bg-ink-mid/10' :
                         'text-ink-faint bg-ink-faint/10'
                       }`}>
-                        {c.status || '—'}
+                        {c.status || '-'}
                       </span>
                     </td>
                     <td className="py-3 pr-4 font-mono text-xs text-ink-faint whitespace-nowrap">
-                      {c.award_date ? c.award_date.slice(0, 10) : '—'}
+                      {c.award_date ? c.award_date.slice(0, 10) : '-'}
                     </td>
                   </tr>
                 ))

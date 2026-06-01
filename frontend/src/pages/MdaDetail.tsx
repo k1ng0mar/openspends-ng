@@ -63,9 +63,9 @@ export default function MdaDetailPage() {
             {loading ? 'Loading...' : mda?.name || 'Unknown MDA'}
           </h1>
           <div className="flex gap-4 mt-2 text-data-sm text-ink-faint">
-            <span>Code: {mda?.code || '—'}</span>
+            <span>Code: {mda?.code || '-'}</span>
             <span>·</span>
-            <span>Level: {mda?.level || '—'}</span>
+            <span>Level: {mda?.level || '-'}</span>
           </div>
         </div>
       </section>
@@ -141,7 +141,7 @@ export default function MdaDetailPage() {
                       return (
                         <tr key={p.id} className="border-b border-selection hover:bg-selection">
                           <td className="py-3 px-4 text-ink-deep">{p.title || `Project ${p.id}`}</td>
-                          <td className="py-3 px-4 text-ink-muted">{stateName(p.state_id) || '—'}</td>
+                          <td className="py-3 px-4 text-ink-muted">{stateName(p.state_id) || '-'}</td>
                           <td className="py-3 px-4 text-right font-mono">{formatNaira(p.budget_allocated || 0)}</td>
                           <td className="py-3 px-4 text-right font-mono">{formatNaira(p.spent || 0)}</td>
                           <td className={`py-3 px-4 text-right font-mono ${isOver ? 'text-oxblood' : 'text-forest'}`}>

@@ -29,7 +29,7 @@ export default function Header() {
           OpenSpends<span className="text-oxblood">NG</span>
         </a>
 
-        {/* Navigation — Monospace, Utility-first */}
+        {/* Navigation - Monospace, Utility-first */}
         <nav className="hidden md:flex gap-0 divide-x divide-ink-deep">
           {[
             { href: '/', label: 'Home' },
@@ -52,7 +52,7 @@ export default function Header() {
         <div className="md:hidden" />
       </div>
 
-      {/* Ticker Strip — Live Data */}
+      {/* Ticker Strip - Live Data */}
       <div className="border-t-[1px] border-b-[1px] border-ink-deep bg-ink-deep text-cream-page py-2 overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="flex gap-8 text-data-sm items-center">

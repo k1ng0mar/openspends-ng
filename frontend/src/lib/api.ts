@@ -204,7 +204,7 @@ export async function fetchGeographicData(params?: {
 // ── Helpers ──
 
 export function formatNaira(amount: number | null | undefined): string {
-  if (amount == null) return '—'
+  if (amount == null) return '-'
   if (amount >= 1_000_000_000_000) return `₦${(amount / 1_000_000_000_000).toFixed(2)}T`
   if (amount >= 1_000_000_000) return `₦${(amount / 1_000_000_000).toFixed(1)}B`
   if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`
@@ -212,7 +212,7 @@ export function formatNaira(amount: number | null | undefined): string {
 }
 
 export function formatCompact(amount: number | null | undefined): string {
-  if (amount == null) return '—'
+  if (amount == null) return '-'
   if (amount >= 1_000_000_000_000) return `${(amount / 1_000_000_000_000).toFixed(1)}T`
   if (amount >= 1_000_000_000) return `${(amount / 1_000_000_000).toFixed(0)}B`
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(0)}M`
@@ -221,11 +221,11 @@ export function formatCompact(amount: number | null | undefined): string {
 
 export function statusColor(status: string): string {
   switch (status) {
-    case 'completed': return '#2D5D40'
-    case 'in_progress': return '#111111'
-    case 'abandoned': return '#8C2929'
-    case 'not_started': return '#747878'
-    default: return '#747878'
+    case 'completed': return 'text-forest'
+    case 'in_progress': return 'text-ink-deep'
+    case 'abandoned': return 'text-oxblood'
+    case 'not_started': return 'text-ink-muted'
+    default: return 'text-ink-muted'
   }
 }
 
@@ -249,12 +249,11 @@ const NIGERIA_STATES: Record<number, string> = {
   21: 'Kebbi', 22: 'Kogi', 23: 'Kwara', 24: 'Lagos',
   25: 'Nasarawa', 26: 'Niger', 27: 'Ogun', 28: 'Ondo',
   29: 'Osun', 30: 'Oyo', 31: 'Plateau', 32: 'Rivers',
-  33: 'Sokoto', 34: 'Taraba', 35: 'Yobe', 36: 'FCT Abuja',
-  37: 'Zamfara',
+  33: 'Sokoto', 34: 'Taraba', 35: 'Zamfara', 36: 'FCT Abuja',
 }
 
 export function stateName(stateId: number | null | undefined): string {
-  if (stateId == null) return '—'
+  if (stateId == null) return '-'
   return NIGERIA_STATES[stateId] || `State ${stateId}`
 }
 

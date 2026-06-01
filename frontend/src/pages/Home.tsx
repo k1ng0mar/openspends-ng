@@ -26,12 +26,10 @@ export default function HomePage() {
   }, [])
 
   const totalBudget = projects.reduce((acc, p) => acc + (p.budget_allocated || 0), 0)
-  const totalSpent = projects.reduce((acc, p) => acc + (p.spent || 0), 0)
   const projectCount = projects.length
   const contractCount = contractStats?.total_contracts || 0
   const contractTotal = contractStats?.total_amount || 0
   const overUtilized = projects.filter(p => (p.spent || 0) > (p.budget_allocated || 0) * 1.1).length
-  const variance = totalBudget > 0 ? ((totalSpent - totalBudget) / totalBudget * 100).toFixed(1) : '0.0'
 
   return (
     <div className="min-h-screen">
@@ -141,7 +139,7 @@ export default function HomePage() {
         <div className="max-w-[1200px] mx-auto px-4 py-6">
           <h2 className="font-masthead text-xl text-ink-deep mb-4">Spatial Ledger</h2>
           <div className="aspect-[2/1] bg-ink-faint/10">
-            <ProjectMap compact />
+            <ProjectMap projects={projects} height="100%" />
           </div>
           <p className="text-data-sm text-ink-faint mt-2">
             Map shows projects with geolocation data. Not all records include coordinates.
