@@ -28,9 +28,10 @@ async def list_projects(
     mda_id: Optional[int] = None,
     year: Optional[int] = None,
     source: Optional[str] = None,
+    has_location: Optional[bool] = None,
     format: str = Query("json", pattern="^(json|geojson)$"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(20, ge=1, le=500),
     supabase: SupabaseClient = Depends(get_supabase),
 ):
     """List capital projects with filters."""
@@ -41,6 +42,7 @@ async def list_projects(
         status=status,
         mda_id=mda_id,
         source=source,
+        has_location=has_location,
         limit=page_size,
         offset=offset
     )

@@ -26,6 +26,7 @@ class SupabaseClient:
         status: Optional[str] = None,
         mda_id: Optional[int] = None,
         source: Optional[str] = None,
+        has_location: Optional[bool] = None,
         limit: int = 20,
         offset: int = 0
     ) -> List[Dict[str, Any]]:
@@ -44,6 +45,8 @@ class SupabaseClient:
             params["mda_id"] = f"eq.{mda_id}"
         if source:
             params["source"] = f"eq.{source}"
+        if has_location:
+            params["latitude"] = "not.is.null"
         
         async with httpx.AsyncClient() as client:
             response = await client.get(
