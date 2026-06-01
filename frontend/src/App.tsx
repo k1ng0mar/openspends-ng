@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Header from './components/layout/Header'
-import Footer from './components/layout/Footer'
 import HomePage from './pages/Home'
 import MdaDetailPage from './pages/MdaDetail'
 import ProjectListPage from './pages/ProjectList'
@@ -29,7 +28,6 @@ export default function App() {
             <Route path="/ledger" element={<LedgerPage />} />
           </Routes>
         </main>
-        <Footer />
       </div>
     </BrowserRouter>
   )

@@ -4,6 +4,7 @@ import { fetchProjectStats, fetchContractStats, type ProjectStats } from '../../
 export default function Header() {
   const [ticker, setTicker] = useState({ projects: 0, contracts: 0, updated: '' })
   const [loading, setLoading] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     Promise.all([
@@ -19,6 +20,15 @@ export default function Header() {
     }).catch(() => setLoading(false))
   }, [])
 
+  const navItems = [
+    { href: '/', label: 'Home' },
+    { href: '/ledger', label: 'Ledger' },
+    { href: '/projects', label: 'Projects' },
+    { href: '/contracts', label: 'Contracts' },
+    { href: '/analytics', label: 'Analysis' },
+    { href: '/map', label: 'Map' },
+  ]
+
   return (
     <header className="border-b-[3px] border-ink-deep bg-cream-page sticky top-0 z-50">
       <div className="max-w-[1200px] mx-auto px-4 h-14 flex items-center justify-between">
@@ -27,16 +37,9 @@ export default function Header() {
           OpenSpends<span className="text-oxblood">NG</span>
         </a>
 
-        {/* Navigation - Monospace, Utility-first */}
+        {/* Desktop Navigation */}
         <nav className="hidden md:flex gap-0 divide-x divide-ink-deep">
-          {[
-            { href: '/', label: 'Home' },
-            { href: '/ledger', label: 'Ledger' },
-            { href: '/projects', label: 'Projects' },
-            { href: '/contracts', label: 'Contracts' },
-            { href: '/analytics', label: 'Analysis' },
-            { href: '/map', label: 'Map' },
-          ].map(({ href, label }) => (
+          {navItems.map(({ href, label }) => (
             <a
               key={href}
               href={href}
@@ -47,11 +50,37 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Mobile menu spacer */}
-        <div className="md:hidden" />
+        {/* Burger button (mobile) */}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 hover:bg-selection transition-colors"
+          aria-label="Toggle menu"
+        >
+          <span className={`block w-5 h-[2px] bg-ink-deep transition-transform ${menuOpen ? 'rotate-45 translate-y-[3.5px]' : ''}`} />
+          <span className={`block w-5 h-[2px] bg-ink-deep transition-opacity ${menuOpen ? 'opacity-0' : ''}`} />
+          <span className={`block w-5 h-[2px] bg-ink-deep transition-transform ${menuOpen ? '-rotate-45 -translate-y-[3.5px]' : ''}`} />
+        </button>
       </div>
 
-      {/* Ticker Strip - Live Data (numbers are clickable links) */}
+      {/* Mobile dropdown menu */}
+      {menuOpen && (
+        <div className="md:hidden border-t-[1px] border-ink-deep bg-ivory-surface">
+          <nav className="flex flex-col divide-y divide-ink-deep/20">
+            {navItems.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className="px-6 py-3 text-nav-label text-ink-deep hover:bg-selection transition-colors"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
+
+      {/* Ticker Strip */}
       <div className="border-t-[1px] border-b-[1px] border-ink-deep bg-ink-deep text-cream-page py-2 overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="flex gap-8 text-data-sm items-center">
