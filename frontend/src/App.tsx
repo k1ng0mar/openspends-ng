@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Header from './components/layout/Header'
 import HomePage from './pages/Home'
 import MdaDetailPage from './pages/MdaDetail'
@@ -17,6 +17,7 @@ export default function App() {
         <main className="flex-1 relative">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/map" element={<Navigate to="/" replace />} />
             <Route path="/mdas/:id" element={<MdaDetailPage />} />
             <Route path="/projects" element={<ProjectListPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />

@@ -26,7 +26,6 @@ export default function Header() {
     { href: '/projects', label: 'Projects' },
     { href: '/contracts', label: 'Contracts' },
     { href: '/analytics', label: 'Analysis' },
-    { href: '/map', label: 'Map' },
   ]
 
   return (
