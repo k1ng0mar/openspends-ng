@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
-import { createMap, addProjectMarkers } from '../../lib/mapbox'
+import { createMap, addProjectMarkers, mapbox } from '../../lib/mapbox'
 import type { Project } from '../../lib/api'
 
 interface ProjectMapProps {
@@ -60,6 +60,15 @@ export default function ProjectMap({
     const validProjects = projects.filter(p => p.latitude && p.longitude)
     if (validProjects.length > 0) {
       markersRef.current = addProjectMarkers(map, validProjects, onProjectClick)
+
+      // Fit map to show all markers
+      const bounds = new mapbox.LngLatBounds()
+      validProjects.forEach(p => {
+        const lng = p.longitude!
+        const lat = p.latitude!
+        bounds.extend([lng, lat])
+      })
+      map.fitBounds(bounds, { padding: 60, maxZoom: 10, duration: 1000 })
     }
   }, [projects, onProjectClick, styleLoaded])
 
