@@ -164,8 +164,8 @@ export default function HomePage() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-masthead text-xl text-ink-deep">Project Map</h2>
           </div>
-          <div className="aspect-[2/1] border border-ink-deep relative">
-            <ProjectMap projects={mapProjects} height="100%" />
+          <div className="border border-ink-deep relative" style={{ height: '400px' }}>
+            <ProjectMap projects={mapProjects} />
           </div>
           <p className="text-data-sm text-ink-faint mt-2">
             {mapLoading ? 'Loading...' : `${mapProjects.filter((p: any) => p.latitude && p.longitude).length} projects with geolocation data`}

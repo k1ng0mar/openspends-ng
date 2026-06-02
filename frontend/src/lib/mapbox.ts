@@ -24,8 +24,11 @@ export function addProjectMarkers(map: mapboxgl.Map, projects: any[], onProjectC
     el.style.width = '10px';
     el.style.height = '10px';
     el.style.backgroundColor = markerColor;
-    el.style.border = '1px solid #111111'; // Sharp contrast
+    el.style.border = '1px solid #111111';
     el.style.cursor = 'pointer';
+    el.style.position = 'absolute';
+    el.style.top = '0';
+    el.style.left = '0';
 
     const marker = new mapboxgl.Marker(el)
       .setLngLat([p.longitude, p.latitude])

@@ -4,7 +4,6 @@ import type { Project } from '../../lib/api'
 
 interface ProjectMapProps {
   projects: Project[]
-  height?: string
   showControls?: boolean
   selectedState?: string | null
   onProjectClick?: (project: { id: number; title: string }) => void
@@ -13,7 +12,6 @@ interface ProjectMapProps {
 
 export default function ProjectMap({
   projects,
-  height = '400px',
   showControls = true,
   selectedState,
   onProjectClick,
@@ -98,7 +96,7 @@ export default function ProjectMap({
 
   return (
     <div className="relative w-full h-full">
-      <div ref={containerRef} style={{ width: '100%', height }} />
+      <div ref={containerRef} style={{ position: 'absolute', width: '100%', height: '100%' }} />
 
       {showControls && (
         <div className="absolute top-4 right-4 flex flex-col gap-1">
