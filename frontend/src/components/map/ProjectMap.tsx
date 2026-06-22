@@ -55,16 +55,17 @@ export default function ProjectMap({
     markersRef.current.forEach(m => m.remove())
     markersRef.current = []
 
-    const validProjects = projects.filter(p => p.latitude && p.longitude)
+    const validProjects = projects.filter(
+      (p): p is Project & { latitude: number; longitude: number } =>
+        p.latitude != null && p.longitude != null
+    )
     if (validProjects.length > 0) {
       markersRef.current = addProjectMarkers(map, validProjects, onProjectClick)
 
       // Fit map to show all markers
       const bounds = new mapbox.LngLatBounds()
       validProjects.forEach(p => {
-        const lng = p.longitude!
-        const lat = p.latitude!
-        bounds.extend([lng, lat])
+        bounds.extend([p.longitude, p.latitude])
       })
       map.fitBounds(bounds, { padding: 60, maxZoom: 10, duration: 1000 })
     }
