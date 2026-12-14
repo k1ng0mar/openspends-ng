@@ -9,7 +9,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="border-t-[3px] border-ink-deep bg-cream-page mt-auto">
+    <footer className="border-t border-edge bg-cream-page mt-auto">
       <div className="max-w-[1200px] mx-auto px-4 py-8">
         {/* Top row: logo + page links */}
         <div className="flex flex-col md:flex-row justify-between gap-6 mb-6">
@@ -26,7 +26,7 @@ export default function Footer() {
           </div>
 
           {/* Page links */}
-          <div className="flex flex-wrap gap-0 divide-x divide-ink-deep h-fit">
+          <div className="flex flex-wrap gap-0 divide-x divide-edge h-fit">
             {pages.map(({ href, label }) => (
               <a
                 key={href}

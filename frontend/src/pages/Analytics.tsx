@@ -102,7 +102,7 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-8">
+      <section className="border-b-2 border-edge bg-ink-deep py-8">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="text-label-caps text-ink-faint mb-2">VARIANCE AUDIT</div>
           <h1 className="font-masthead text-3xl text-ivory-surface">Analysis Dashboard</h1>
@@ -119,9 +119,9 @@ export default function AnalyticsPage() {
       ) : (
         <>
           {/* Summary Stats */}
-          <section className="border-b border-ink-deep bg-ivory-surface">
+          <section className="border-b border-edge bg-ivory-surface">
             <div className="max-w-[1200px] mx-auto px-4 py-8">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-0 divide-x divide-y md:divide-y-0 divide-edge">
                 <div className="p-6">
                   <div className="text-label-caps text-ink-muted mb-2">Total Tracked</div>
                   <div className="text-data-lg text-ink-deep">{projects.length}</div>
@@ -151,7 +151,7 @@ export default function AnalyticsPage() {
                 <select
                   value={pageSize}
                   onChange={(e) => { setPageSize(Number(e.target.value) as PageSize); setPage(1) }}
-                  className="border border-ink-deep bg-ivory-surface px-3 py-1 font-mono text-xs text-ink-deep"
+                  className="border border-edge bg-ivory-surface px-3 py-1 font-mono text-xs text-ink-deep"
                 >
                   {[50, 100, 250, 500, 1000].map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -161,10 +161,10 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
-            <div className="border border-ink-deep bg-ivory-surface overflow-x-auto">
+            <div className="border border-edge bg-ivory-surface overflow-x-auto">
               <table className="w-full text-left text-data-sm zebra-stripe">
                 <thead>
-                  <tr className="border-b-[3px] border-ink-deep bg-cream-page">
+                  <tr className="border-b-2 border-edge bg-cream-page">
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Ministry / Agency</th>
                     <th
                       className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right cursor-pointer hover:bg-selection"
@@ -243,14 +243,14 @@ export default function AnalyticsPage() {
 
           {/* Charts Placeholder */}
           <section className="max-w-[1200px] mx-auto px-4 py-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-ink-deep">
-              <div className="p-6 border border-ink-deep bg-ivory-surface">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-edge">
+              <div className="p-6 border border-edge bg-ivory-surface">
                 <div className="text-label-caps text-ink-muted mb-4">Budget vs Spending</div>
                 <div className="h-48 bg-cream-page border border-selection flex items-center justify-center">
                   <span className="text-data-sm text-ink-faint">Chart visualization pending</span>
                 </div>
               </div>
-              <div className="p-6 border border-ink-deep bg-ivory-surface">
+              <div className="p-6 border border-edge bg-ivory-surface">
                 <div className="text-label-caps text-ink-muted mb-4">State Distribution</div>
                 <div className="h-48 bg-cream-page border border-selection flex items-center justify-center">
                   <span className="text-data-sm text-ink-faint">Chart visualization pending</span>

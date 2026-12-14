@@ -20,7 +20,7 @@ export default function ContractDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-[3px] border-ink-deep bg-ink-deep py-6">
+        <section className="border-b-2 border-edge bg-ink-deep py-6">
           <div className="max-w-[800px] mx-auto px-4">
             <div className="text-ink-faint mt-2">Loading contract record...</div>
           </div>
@@ -32,7 +32,7 @@ export default function ContractDetailPage() {
   if (error || !contract) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-[3px] border-ink-deep bg-ink-deep py-6">
+        <section className="border-b-2 border-edge bg-ink-deep py-6">
           <div className="max-w-[800px] mx-auto px-4">
             <h1 className="font-masthead text-3xl text-ivory-surface">Contract Not Found</h1>
             <p className="text-ink-faint mt-2">{error || 'No contract found with that ID'}</p>
@@ -61,7 +61,7 @@ export default function ContractDetailPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-6">
+      <section className="border-b-2 border-edge bg-ink-deep py-6">
         <div className="max-w-[800px] mx-auto px-4">
           <Link to="/contracts" className="text-ink-faint font-mono text-xs hover:underline">&larr; Back to Contracts</Link>
           <h1 className="font-masthead text-2xl text-ivory-surface mt-2">
@@ -75,9 +75,9 @@ export default function ContractDetailPage() {
 
       {/* Receipt Card */}
       <section className="max-w-[800px] mx-auto px-4 py-8">
-        <div className="border border-ink-deep bg-ivory-surface">
+        <div className="border border-edge bg-ivory-surface">
           {/* Receipt header */}
-          <div className="border-b-[3px] border-ink-deep px-6 py-4 bg-cream-page">
+          <div className="border-b-2 border-edge px-6 py-4 bg-cream-page">
             <div className="font-masthead text-lg text-ink-deep">CONTRACT DETAILS</div>
             <div className="font-mono text-xs text-ink-faint mt-1">CONTRACT #{contract.id}</div>
           </div>
@@ -95,7 +95,7 @@ export default function ContractDetailPage() {
           </div>
 
           {/* Receipt footer */}
-          <div className="border-t-[3px] border-ink-deep px-6 py-4 bg-cream-page">
+          <div className="border-t border-edge px-6 py-4 bg-cream-page">
             <div className="flex justify-between items-center">
               <span className="font-mono text-xs text-ink-muted">GRAND TOTAL</span>
               <span className="font-masthead text-xl text-ink-deep">
@@ -107,7 +107,7 @@ export default function ContractDetailPage() {
 
         {/* Source link */}
         {srcUrl && (
-          <div className="mt-6 border border-ink-deep p-4">
+          <div className="mt-6 border border-edge p-4">
             <div className="text-label-caps text-ink-muted mb-1">SOURCE</div>
             <a
               href={srcUrl}

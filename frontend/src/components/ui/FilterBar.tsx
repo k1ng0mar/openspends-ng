@@ -93,7 +93,7 @@ export function FilterBar({
   }, [onChange, loadMDAsForState])
 
   return (
-    <div className="border border-ink-deep bg-ivory-surface">
+    <div className="border border-edge bg-ivory-surface">
       <div className="flex items-center justify-between px-4 py-2 border-b border-selection">
         <span className="text-label-caps text-ink-muted">FILTERS</span>
         {hasActiveFilters && (
@@ -106,7 +106,7 @@ export function FilterBar({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-ink-deep">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-edge">
         {/* State Select */}
         <div className="p-3">
           <label className="block text-label-caps text-ink-muted mb-1">State</label>
@@ -114,7 +114,7 @@ export function FilterBar({
             value={filters.stateId ?? ''}
             onChange={handleStateChange}
             disabled={loading}
-            className="w-full bg-cream-page border border-ink-deep px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-ink-deep transition-colors appearance-none cursor-pointer disabled:opacity-40"
+            className="w-full bg-cream-page border border-edge px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-edge transition-colors appearance-none cursor-pointer disabled:opacity-40"
           >
             <option value="">All States</option>
             {states.map(s => (
@@ -130,7 +130,7 @@ export function FilterBar({
             value={filters.mdaId ?? ''}
             onChange={handleMdaChange}
             disabled={loading}
-            className="w-full bg-cream-page border border-ink-deep px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-ink-deep transition-colors appearance-none cursor-pointer disabled:opacity-40"
+            className="w-full bg-cream-page border border-edge px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-edge transition-colors appearance-none cursor-pointer disabled:opacity-40"
           >
             <option value="">All MDAs</option>
             {mdas.map(m => (
@@ -146,7 +146,7 @@ export function FilterBar({
             <select
               value={filters.status}
               onChange={handleStatusChange}
-              className="w-full bg-cream-page border border-ink-deep px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-ink-deep transition-colors appearance-none cursor-pointer"
+              className="w-full bg-cream-page border border-edge px-3 py-2 text-data-sm text-ink-deep font-mono focus:outline-none focus:border-edge transition-colors appearance-none cursor-pointer"
             >
               {statusOptions.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -164,7 +164,7 @@ export function FilterBar({
               value={filters.search}
               onChange={handleSearchChange}
               placeholder="Search projects…"
-              className="w-full bg-cream-page border border-ink-deep px-3 py-2 text-data-sm text-ink-deep placeholder-ink-faint font-mono focus:outline-none focus:border-ink-deep transition-colors"
+              className="w-full bg-cream-page border border-edge px-3 py-2 text-data-sm text-ink-deep placeholder-ink-faint font-mono focus:outline-none focus:border-edge transition-colors"
             />
           </div>
         )}
@@ -174,25 +174,25 @@ export function FilterBar({
       {hasActiveFilters && (
         <div className="flex flex-wrap gap-2 px-4 py-2 border-t border-selection">
           {filters.stateId && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-ink-deep bg-cream-page text-data-sm text-ink-deep font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-edge bg-cream-page text-data-sm text-ink-deep font-mono">
               {states.find(s => s.id === filters.stateId)?.name}
               <button onClick={() => { onChange({ ...filters, stateId: null, mdaId: null }); loadMDAsForState(null) }} className="ml-0.5 text-oxblood hover:text-ink-deep transition-colors">×</button>
             </span>
           )}
           {filters.mdaId && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-ink-deep bg-cream-page text-data-sm text-ink-deep font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-edge bg-cream-page text-data-sm text-ink-deep font-mono">
               {mdas.find(m => m.id === filters.mdaId)?.name}
               <button onClick={() => onChange({ ...filters, mdaId: null })} className="ml-0.5 text-oxblood hover:text-ink-deep transition-colors">×</button>
             </span>
           )}
           {filters.status && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-ink-deep bg-cream-page text-data-sm text-ink-deep font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-edge bg-cream-page text-data-sm text-ink-deep font-mono">
               {filters.status.replace('_', ' ')}
               <button onClick={() => onChange({ ...filters, status: '' })} className="ml-0.5 text-oxblood hover:text-ink-deep transition-colors">×</button>
             </span>
           )}
           {filters.search && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-ink-deep bg-cream-page text-data-sm text-ink-deep font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-edge bg-cream-page text-data-sm text-ink-deep font-mono">
               "{filters.search}"
               <button onClick={() => onChange({ ...filters, search: '' })} className="ml-0.5 text-oxblood hover:text-ink-deep transition-colors">×</button>
             </span>

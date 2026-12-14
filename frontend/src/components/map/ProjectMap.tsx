@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
-import { createMap, addProjectMarkers, mapbox } from '../../lib/mapbox'
+import { createMap, addProjectMarkers, mapbox, hasMapboxToken } from '../../lib/mapbox'
 import type { Project } from '../../lib/api'
 
 interface ProjectMapProps {
@@ -21,26 +21,32 @@ export default function ProjectMap({
   const mapRef = useRef<any | null>(null)
   const markersRef = useRef<any[]>([])
   const [styleLoaded, setStyleLoaded] = useState(false)
+  const [mapUnavailable, setMapUnavailable] = useState(false)
 
   // Initialize the map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
-    const map = createMap(containerRef.current, {
-      style: 'mapbox://styles/mapbox/light-v11',
-    })
+    try {
+      const map = createMap(containerRef.current, {
+        style: 'mapbox://styles/mapbox/light-v11',
+      })
 
-    map.on('load', () => {
-      setStyleLoaded(true)
-      onMapReady?.(map)
-    })
+      map.on('load', () => {
+        setStyleLoaded(true)
+        onMapReady?.(map)
+      })
 
-    mapRef.current = map
+      mapRef.current = map
+    } catch {
+      // No Mapbox token in this build: show a placeholder instead of crashing
+      setMapUnavailable(true)
+    }
 
     return () => {
       markersRef.current.forEach(m => m.remove())
       markersRef.current = []
-      map.remove()
+      mapRef.current?.remove()
       mapRef.current = null
       setStyleLoaded(false)
     }
@@ -99,25 +105,31 @@ export default function ProjectMap({
     <div className="relative w-full h-full">
       <div ref={containerRef} style={{ position: 'absolute', width: '100%', height: '100%' }} />
 
-      {showControls && (
+      {mapUnavailable && (
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-low text-ink-muted text-sm">
+          {hasMapboxToken ? 'Map failed to load' : 'Map unavailable in this build. Set the VITE_MAPBOX_TOKEN environment variable to enable it.'}
+        </div>
+      )}
+
+      {showControls && !mapUnavailable && (
         <div className="absolute top-4 right-4 flex flex-col gap-1">
           <button
             onClick={handleZoomIn}
-            className="w-8 h-8 bg-ivory-surface border border-ink-deep text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-lg font-mono"
+            className="w-8 h-8 bg-ivory-surface border border-edge text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-lg font-mono"
             title="Zoom in"
           >
             +
           </button>
           <button
             onClick={handleZoomOut}
-            className="w-8 h-8 bg-ivory-surface border border-ink-deep text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-lg font-mono"
+            className="w-8 h-8 bg-ivory-surface border border-edge text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-lg font-mono"
             title="Zoom out"
           >
             −
           </button>
           <button
             onClick={handleReset}
-            className="w-8 h-8 bg-ivory-surface border border-ink-deep text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-xs font-mono"
+            className="w-8 h-8 bg-ivory-surface border border-edge text-ink-deep hover:bg-selection transition-colors flex items-center justify-center text-xs font-mono"
             title="Reset view"
           >
             ⌂
@@ -126,7 +138,7 @@ export default function ProjectMap({
       )}
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 bg-ivory-surface border border-ink-deep px-4 py-3">
+      <div className="absolute bottom-4 left-4 bg-ivory-surface border border-edge px-4 py-3">
         <div className="text-label-caps text-ink-muted mb-2">Status</div>
         <div className="flex gap-3 text-data-sm">
           <div className="flex items-center gap-1.5">

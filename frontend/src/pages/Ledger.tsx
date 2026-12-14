@@ -169,7 +169,7 @@ export default function LedgerPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-6">
+      <section className="border-b-2 border-edge bg-ink-deep py-6">
         <div className="max-w-[1200px] mx-auto px-4">
           <h1 className="font-masthead text-3xl text-ivory-surface">
             Public Ledger
@@ -181,7 +181,7 @@ export default function LedgerPage() {
       </section>
 
       {/* Type tabs */}
-      <section className="border-b-[1px] border-ink-deep bg-parchment">
+      <section className="border-b border-edge bg-parchment">
         <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center">
           <span className="text-label-caps text-ink-muted mr-2">Record Type:</span>
           {(['all', 'project', 'contract'] as const).map(t => (
@@ -190,7 +190,7 @@ export default function LedgerPage() {
               onClick={() => handleTypeClick(t)}
               className={`px-3 py-1 font-mono text-xs border ${
                 activeType === t
-                  ? 'bg-ink-deep text-ivory-surface border-ink-deep'
+                  ? 'bg-ink-deep text-ivory-surface border-edge'
                   : 'border-ink-mid text-ink-mid'
               }`}
             >
@@ -201,7 +201,7 @@ export default function LedgerPage() {
       </section>
 
       {/* Source tabs */}
-      <section className="border-b-[1px] border-ink-deep bg-cream-page">
+      <section className="border-b border-edge bg-cream-page">
         <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center overflow-x-auto">
           <span className="text-label-caps text-ink-muted mr-2">Source:</span>
           {sourceTabs.map(s => (
@@ -210,7 +210,7 @@ export default function LedgerPage() {
               onClick={() => handleSourceClick(s.id)}
               className={`px-3 py-1 font-mono text-xs border shrink-0 ${
                 activeSource === s.id
-                  ? 'bg-ink-deep text-ivory-surface border-ink-deep'
+                  ? 'bg-ink-deep text-ivory-surface border-edge'
                   : 'border-ink-mid text-ink-mid'
               }`}
             >
@@ -225,7 +225,7 @@ export default function LedgerPage() {
         {loading ? (
           <div className="text-center py-16 text-ink-muted">Loading ledger data...</div>
         ) : rows.length === 0 ? (
-          <div className="text-center py-16 border border-ink-deep bg-ivory-surface">
+          <div className="text-center py-16 border border-edge bg-ivory-surface">
             <div className="text-data-sm text-ink-muted">
               {activeSource
                 ? `No records found for source "${activeSource}" on this page. Try a different source or type filter.`
@@ -240,10 +240,10 @@ export default function LedgerPage() {
               {activeType !== 'all' ? ` (${activeType}s)` : ''}
             </div>
 
-            <div className="border border-ink-deep bg-ivory-surface overflow-x-auto">
+            <div className="border border-edge bg-ivory-surface overflow-x-auto">
               <table className="w-full text-left text-data-sm">
                 <thead>
-                  <tr className="border-b-[3px] border-ink-deep bg-cream-page">
+                  <tr className="border-b-2 border-edge bg-cream-page">
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal w-16">Type</th>
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Title</th>
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right w-28">Amount</th>

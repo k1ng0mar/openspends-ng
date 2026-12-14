@@ -56,7 +56,7 @@ export default function MdaDetailPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-8">
+      <section className="border-b-2 border-edge bg-ink-deep py-8">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="text-label-caps text-ink-faint mb-2">MINISTRY / DEPARTMENT / AGENCY</div>
           <h1 className="font-masthead text-3xl text-ivory-surface">
@@ -77,9 +77,9 @@ export default function MdaDetailPage() {
       ) : (
         <>
           {/* Quick Stats */}
-          <section className="border-b border-ink-deep bg-ivory-surface">
+          <section className="border-b border-edge bg-ivory-surface">
             <div className="max-w-[1200px] mx-auto px-4 py-8">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-y md:divide-y-0 divide-edge">
                 <div className="p-6">
                   <div className="text-label-caps text-ink-muted mb-2">Projects</div>
                   <div className="text-data-lg text-ink-deep">{projects.length}</div>
@@ -104,7 +104,7 @@ export default function MdaDetailPage() {
           <section className="max-w-[1200px] mx-auto px-4 py-8">
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-masthead text-xl text-ink-deep">Project Ledger</h2>
-              <div className="flex gap-0 divide-x divide-ink-deep">
+              <div className="flex gap-0 divide-x divide-edge">
                 <button className="px-4 py-2 text-nav-label text-ink-deep hover:bg-selection transition-colors">
                   EXPORT CSV
                 </button>
@@ -115,14 +115,14 @@ export default function MdaDetailPage() {
             </div>
 
             {projects.length === 0 ? (
-              <div className="text-center py-12 border border-ink-deep bg-ivory-surface">
+              <div className="text-center py-12 border border-edge bg-ivory-surface">
                 <div className="text-data-sm text-ink-muted">No projects found for this MDA</div>
               </div>
             ) : (
-              <div className="border border-ink-deep bg-ivory-surface overflow-x-auto">
+              <div className="border border-edge bg-ivory-surface overflow-x-auto">
                 <table className="w-full text-left text-data-sm zebra-stripe">
                   <thead>
-                    <tr className="border-b-[3px] border-ink-deep bg-cream-page">
+                    <tr className="border-b-2 border-edge bg-cream-page">
                       <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Project</th>
                       <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">State</th>
                       <th className="py-3 px-4 text-label-caps text-ink-deep font-normal text-right">Allocated</th>

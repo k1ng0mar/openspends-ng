@@ -34,7 +34,7 @@ export default function ContractsPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-6">
+      <section className="border-b-2 border-edge bg-ink-deep py-6">
         <div className="max-w-[1200px] mx-auto px-4">
           <h1 className="font-masthead text-3xl text-ivory-surface">
             Federal Procurement Contracts
@@ -48,7 +48,7 @@ export default function ContractsPage() {
 
       {/* Stats bar */}
       {stats && (
-        <section className="border-b-[1px] border-ink-deep">
+        <section className="border-b border-edge">
           <div className="max-w-[1200px] mx-auto px-4 py-3 grid grid-cols-4 gap-4 text-center">
             <div>
               <div className="text-label-caps text-ink-muted">Total Contracts</div>
@@ -72,12 +72,12 @@ export default function ContractsPage() {
 
       {/* Source breakdown */}
       {stats && stats.source_breakdown.length > 0 && (
-        <section className="border-b-[1px] border-ink-deep bg-parchment">
+        <section className="border-b border-edge bg-parchment">
           <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center">
             <span className="text-label-caps text-ink-muted mr-2">Source:</span>
             <button
               onClick={() => { setSourceFilter(''); setPage(1); setSearchParams({}) }}
-              className={`px-3 py-1 font-mono text-xs border ${!sourceFilter ? 'bg-ink-deep text-ivory-surface border-ink-deep' : 'border-ink-mid text-ink-mid'}`}
+              className={`px-3 py-1 font-mono text-xs border ${!sourceFilter ? 'bg-ink-deep text-ivory-surface border-edge' : 'border-ink-mid text-ink-mid'}`}
             >
               All
             </button>
@@ -85,7 +85,7 @@ export default function ContractsPage() {
               <button
                 key={s.source}
                 onClick={() => { setSourceFilter(s.source); setPage(1); setSearchParams({ source: s.source }) }}
-                className={`px-3 py-1 font-mono text-xs border ${sourceFilter === s.source ? 'bg-ink-deep text-ivory-surface border-ink-deep' : 'border-ink-mid text-ink-mid'}`}
+                className={`px-3 py-1 font-mono text-xs border ${sourceFilter === s.source ? 'bg-ink-deep text-ivory-surface border-edge' : 'border-ink-mid text-ink-mid'}`}
               >
                 {s.source} ({s.count.toLocaleString()})
               </button>
@@ -99,7 +99,7 @@ export default function ContractsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left font-body">
             <thead>
-              <tr className="border-b-[1px] border-ink-deep text-label-caps text-ink-muted">
+              <tr className="border-b border-edge text-label-caps text-ink-muted">
                 <th className="py-2 pr-4">Title</th>
                 <th className="py-2 pr-4 text-right cursor-pointer" onClick={() => setSortBy(sortBy === 'amount' ? 'title' : 'amount')}>
                   Amount {sortBy === 'amount' ? '\u25BC' : ''}

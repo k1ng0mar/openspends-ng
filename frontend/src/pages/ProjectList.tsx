@@ -37,7 +37,7 @@ export default function ProjectListPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-8">
+      <section className="border-b-2 border-edge bg-ink-deep py-8">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="text-label-caps text-ink-faint mb-2">PROJECT REGISTRY</div>
           <h1 className="font-masthead text-3xl text-ivory-surface">Capital Projects</h1>
@@ -48,9 +48,9 @@ export default function ProjectListPage() {
       </section>
 
       {/* Filters */}
-      <section className="border-b border-ink-deep bg-ivory-surface">
+      <section className="border-b border-edge bg-ivory-surface">
         <div className="max-w-[1200px] mx-auto px-4 py-4">
-          <div className="flex gap-0 divide-x divide-ink-deep">
+          <div className="flex gap-0 divide-x divide-edge">
             {(['all', 'incomplete', 'completed'] as const).map((f) => (
               <button
                 key={f}
@@ -75,7 +75,7 @@ export default function ProjectListPage() {
             <div className="text-data-lg text-ink-deep">Loading project data...</div>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <div className="text-center py-16 border border-ink-deep bg-ivory-surface">
+          <div className="text-center py-16 border border-edge bg-ivory-surface">
             <div className="text-data-sm text-ink-muted">No projects found</div>
           </div>
         ) : (
@@ -84,10 +84,10 @@ export default function ProjectListPage() {
               Showing {filteredProjects.length} of {projects.length} projects
             </div>
             
-            <div className="border border-ink-deep bg-ivory-surface overflow-x-auto">
+            <div className="border border-edge bg-ivory-surface overflow-x-auto">
               <table className="w-full text-left text-data-sm zebra-stripe">
                 <thead>
-                  <tr className="border-b-[3px] border-ink-deep bg-cream-page">
+                  <tr className="border-b-2 border-edge bg-cream-page">
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Project ID</th>
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Title</th>
                     <th className="py-3 px-4 text-label-caps text-ink-deep font-normal">Ministry</th>
@@ -123,8 +123,8 @@ export default function ProjectListPage() {
       </section>
 
       {/* Export */}
-      <section className="border-t border-ink-deep bg-cream-page py-6">
-        <div className="max-w-[1200px] mx-auto px-4 flex gap-0 divide-x divide-ink-deep">
+      <section className="border-t border-edge bg-cream-page py-6">
+        <div className="max-w-[1200px] mx-auto px-4 flex gap-0 divide-x divide-edge">
           <button className="px-4 py-2 text-nav-label text-ink-deep hover:bg-selection transition-colors">
             EXPORT CSV
           </button>

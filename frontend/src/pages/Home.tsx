@@ -45,132 +45,116 @@ export default function HomePage() {
   const contractCount = contractStats?.total_contracts || 0
   const contractTotal = contractStats?.total_amount || 0
   const sourceBreakdown = projectStats?.source_breakdown || []
+  const geolocated = mapProjects.filter((p: any) => p.latitude && p.longitude).length
 
   return (
     <div className="min-h-screen">
-      {/* === MASTHEAD SECTION === */}
-      <section className="border-b-[3px] border-ink-deep bg-ink-deep py-8">
-        <div className="max-w-[1200px] mx-auto px-4">
-          <h1 className="font-masthead text-3xl text-ivory-surface">
-            Nigeria Budget Transparency Dashboard
-          </h1>
-          <p className="text-ink-faint mt-2 max-w-2xl">
-            Federal, state, and local government spending tracked by ministry,
-            project, and geolocation. Sourced from public records.
-          </p>
-        </div>
-      </section>
-
-      {/* === STAT GRID (all numbers clickable to source) === */}
-      <section className="border-b-[1px] border-ink-deep bg-cream-page">
-        <div className="max-w-[1200px] mx-auto px-4 py-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-y md:divide-y-0 divide-ink-deep">
-            {/* Projects Tracked -> /ledger?type=project */}
-            <Link to="/ledger?type=project" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
-              <div className="text-label-caps text-ink-muted mb-2">
-                Projects Tracked
-              </div>
-              <div className="text-data-lg text-ink-deep">
-                {loading ? '---' : projectCount.toLocaleString()}
-              </div>
-              <div className="text-data-sm text-ink-faint mt-1">
-                Across federal and state
-              </div>
-            </Link>
-
-            {/* Procurement Contracts -> /contracts */}
-            <Link to="/contracts" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
-              <div className="text-label-caps text-ink-muted mb-2">
-                Procurement Contracts
-              </div>
-              <div className="text-data-lg text-ink-deep">
-                {loading ? '---' : contractCount.toLocaleString()}
-              </div>
-              <div className="text-data-sm text-ink-faint mt-1">
-                Value: {formatNaira(contractTotal)}
-              </div>
-            </Link>
-
-            {/* Total Value -> /ledger */}
-            <Link to="/ledger" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
-              <div className="text-label-caps text-ink-muted mb-2">
-                Total Allocated
-              </div>
-              <div className="text-data-lg text-ink-deep">
-                {loading ? '---' : formatNaira(contractTotal)}
-              </div>
-              <div className="text-data-sm text-ink-faint mt-1">
-                From all tracked records
-              </div>
-            </Link>
-
-            {/* Data Sources -> /ledger */}
-            <Link to="/ledger" className="p-6 bg-ivory-surface block hover:bg-parchment transition-colors">
-              <div className="text-label-caps text-ink-muted mb-2">
-                Data Sources
-              </div>
-              <div className="text-data-lg text-ink-deep">
-                {loading ? '---' : sourceBreakdown.length}
-              </div>
-              <div className="text-data-sm text-ink-faint mt-1">
-                Active procurement sources
-              </div>
-            </Link>
+      {/* === HERO: what this is, the money, the source === */}
+      <section className="bg-ink-deep py-10">
+        <div className="max-w-[1200px] mx-auto px-4 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-xl">
+            <h1 className="font-masthead text-4xl text-ivory-surface">
+              Where Nigeria&rsquo;s money goes.
+            </h1>
+            <p className="text-ink-faint mt-3 max-w-lg">
+              Federal, state, and local government spending tracked by ministry,
+              project, and location. Built from public records.
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-label-caps text-ink-faint">Total allocated</div>
+            <div className="font-mono text-5xl font-bold text-forest tabular-nums mt-1">
+              {loading ? '...' : formatNaira(contractTotal)}
+            </div>
+            <div className="text-data-sm text-ink-faint mt-2">
+              {loading ? '...' : `across ${projectCount.toLocaleString()} projects and ${contractCount.toLocaleString()} contracts`}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* === SOURCES SECTION === */}
-      <section className="border-b-[1px] border-ink-deep bg-cream-page">
-        <div className="max-w-[1200px] mx-auto px-4 py-6">
-          <h2 className="font-masthead text-xl text-ink-deep mb-4">Data Sources</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {sourceBreakdown.length > 0 ? (
-              sourceBreakdown.map((s) => (
-                <Link
-                  key={s.source}
-                  to={s.source === 'NOCOPO' ? '/contracts?source=NOCOPO' : `/ledger?source=${encodeURIComponent(s.source)}`}
-                  className="border border-ink-deep p-4 block hover:bg-parchment transition-colors"
-                >
-                  <div className="font-mono text-xs text-ink-muted mb-1">
-                    {sourceLabel(s.source)}
-                  </div>
-                  <div className="font-mono text-2xl text-ink-deep">
-                    {s.count.toLocaleString()}
-                  </div>
-                  <div className="text-data-sm text-ink-faint">
-                    {sourceDesc(s.source)}
-                  </div>
-                </Link>
-              ))
+      {/* === STAT GRID (all numbers link to their source) === */}
+      <section className="max-w-[1200px] mx-auto px-4 py-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Link to="/ledger?type=project" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
+            <div className="text-label-caps text-ink-muted mb-2">Projects tracked</div>
+            <div className="text-data-lg text-ink-deep">
+              {loading ? '...' : projectCount.toLocaleString()}
+            </div>
+            <div className="text-data-sm text-ink-faint mt-1">Federal and state</div>
+          </Link>
+
+          <Link to="/contracts" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
+            <div className="text-label-caps text-ink-muted mb-2">Procurement contracts</div>
+            <div className="text-data-lg text-ink-deep">
+              {loading ? '...' : contractCount.toLocaleString()}
+            </div>
+            <div className="text-data-sm text-ink-faint mt-1">Value: {formatNaira(contractTotal)}</div>
+          </Link>
+
+          <Link to="/ledger" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
+            <div className="text-label-caps text-ink-muted mb-2">Total allocated</div>
+            <div className="text-data-lg text-forest">
+              {loading ? '...' : formatNaira(contractTotal)}
+            </div>
+            <div className="text-data-sm text-ink-faint mt-1">From all tracked records</div>
+          </Link>
+
+          <Link to="/ledger" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
+            <div className="text-label-caps text-ink-muted mb-2">Data sources</div>
+            <div className="text-data-lg text-ink-deep">
+              {loading ? '...' : sourceBreakdown.length}
+            </div>
+            <div className="text-data-sm text-ink-faint mt-1">Active procurement sources</div>
+          </Link>
+        </div>
+      </section>
+
+      {/* === SOURCES === */}
+      <section className="max-w-[1200px] mx-auto px-4 pb-10">
+        <h2 className="font-masthead text-2xl text-ink-deep mb-4">Data sources</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {sourceBreakdown.length > 0 ? (
+            sourceBreakdown.map((s) => (
+              <Link
+                key={s.source}
+                to={s.source === 'NOCOPO' ? '/contracts?source=NOCOPO' : `/ledger?source=${encodeURIComponent(s.source)}`}
+                className="border border-edge bg-ivory-surface rounded-lg p-4 block hover:bg-parchment transition-colors"
+              >
+                <div className="text-label-caps text-ink-muted mb-1">
+                  {sourceLabel(s.source)}
+                </div>
+                <div className="font-mono text-3xl font-bold text-ink-deep tabular-nums">
+                  {s.count.toLocaleString()}
+                </div>
+                <div className="text-data-sm text-ink-faint mt-1">
+                  {sourceDesc(s.source)}
+                </div>
+              </Link>
+            ))
+          ) : (
+            loading ? (
+              <div className="col-span-4 text-ink-muted text-sm py-8 text-center">
+                Loading source data
+              </div>
             ) : (
-              loading ? (
-                <div className="col-span-4 text-ink-muted font-mono text-sm">
-                  Loading source data...
-                </div>
-              ) : (
-                <div className="col-span-4 text-ink-muted font-mono text-sm">
-                  No source data available
-                </div>
-              )
-            )}
-          </div>
+              <div className="col-span-4 text-ink-muted text-sm py-8 text-center">
+                No source data available
+              </div>
+            )
+          )}
         </div>
       </section>
 
       {/* === MAP PREVIEW === */}
-      <section className="border-b-[1px] border-ink-deep">
-        <div className="max-w-[1200px] mx-auto px-4 py-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="font-masthead text-xl text-ink-deep">Project Map</h2>
-          </div>
-          <div className="border border-ink-deep relative" style={{ height: '400px' }}>
-            <ProjectMap projects={mapProjects} />
-          </div>
-          <p className="text-data-sm text-ink-faint mt-2">
-            {mapLoading ? 'Loading...' : `${mapProjects.filter((p: any) => p.latitude && p.longitude).length} projects with geolocation data`}
-          </p>
+      <section className="max-w-[1200px] mx-auto px-4 pb-12">
+        <h2 className="font-masthead text-2xl text-ink-deep mb-4">Project map</h2>
+        <div className="border border-edge rounded-lg overflow-hidden relative bg-surface-low" style={{ height: '400px' }}>
+          <ProjectMap projects={mapProjects} />
         </div>
+        <p className="text-data-sm text-ink-faint mt-2">
+          {mapLoading ? 'Loading map' : `${geolocated} projects with geolocation data`}
+        </p>
       </section>
     </div>
   )
@@ -189,7 +173,7 @@ function sourceLabel(source: string): string {
 function sourceDesc(source: string): string {
   switch (source) {
     case 'NOCOPO': return 'Federal procurement contracts'
-    case 'World Bank': return 'Nigeria project portfolio'
+    case 'World Bank': return 'World Bank project portfolio in Nigeria'
     case 'budget_office': return 'Federal budget datasets'
     case 'tracka': return 'Civic project tracking'
     default: return 'Public records'
