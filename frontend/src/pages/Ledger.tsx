@@ -41,6 +41,8 @@ export default function LedgerPage() {
   )
   const [page, setPage] = useState(1)
   const pageSize = 25
+  const [failed, setFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   /* Sync URL -> state */
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function LedgerPage() {
   useEffect(() => {
     async function load() {
       setLoading(true)
+      setFailed(false)
       try {
         // For project-only sources, skip fetching contracts to avoid empty results
         const projectOnlySources = ['World Bank', 'budget_office', 'tracka']
@@ -69,12 +72,13 @@ export default function LedgerPage() {
         setContractStats(csData)
       } catch (err) {
         console.error('Ledger load failed:', err)
+        setFailed(true)
       } finally {
         setLoading(false)
       }
     }
     load()
-  }, [page, activeSource, activeType])
+  }, [page, activeSource, activeType, reloadKey])
 
   /* Build source tabs dynamically from actual data */
   const sourceTabs = useMemo(() => {
@@ -256,6 +260,20 @@ export default function LedgerPage() {
       <section className="max-w-[1200px] mx-auto px-4 py-6">
         {loading ? (
           <div className="text-center py-16 text-ink-muted">Loading ledger data...</div>
+        ) : failed ? (
+          <div className="text-center py-16 border border-edge bg-ivory-surface">
+            <p className="text-ink-deep font-medium">Records unavailable</p>
+            <p className="text-sm text-ink-muted mt-1 max-w-md mx-auto">
+              The records API did not respond, so this page cannot show whether there are
+              matching records. This is a data service problem, not an empty ledger.
+            </p>
+            <button
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="mt-4 h-9 px-4 border border-edge rounded-md text-sm text-ink-deep hover:bg-parchment"
+            >
+              Try again
+            </button>
+          </div>
         ) : rows.length === 0 ? (
           <div className="text-center py-16 border border-edge bg-ivory-surface">
             <div className="text-data-sm text-ink-muted">
