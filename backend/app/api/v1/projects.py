@@ -86,7 +86,7 @@ async def get_project_stats(
                 headers=supabase._count_headers(use_service=True),
                 params=params,
             )
-            if response.status_code == 200:
+            if response.is_success:
                 data = response.json()
                 count = data[0]["count"] if data else 0
                 if count > 0:

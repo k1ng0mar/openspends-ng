@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
-import { fetchProjects, type Project } from '../lib/api';
+import { fetchProjects, fetchProjectStats, type Project } from '../lib/api';
 
 export default function ProjectListPage() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'incomplete' | 'completed'>('all');
 
   useEffect(() => {
     async function loadData() {
       try {
-        const data = await fetchProjects();
-        setProjects(data);
+        const [data, stats] = await Promise.allSettled([fetchProjects(), fetchProjectStats()]);
+        if (data.status === 'fulfilled') setProjects(data.value);
+        if (stats.status === 'fulfilled') setTotal(stats.value.total_projects);
       } catch (err) {
         console.error('Failed to load projects:', err);
       } finally {
@@ -78,7 +80,7 @@ export default function ProjectListPage() {
         ) : (
           <>
             <div className="text-data-sm text-ink-muted mb-4">
-              Showing {filteredProjects.length} of {projects.length} projects
+              Showing {filteredProjects.length} of {(total ?? projects.length).toLocaleString()} projects
             </div>
             
             <div className="border border-edge bg-ivory-surface overflow-x-auto">

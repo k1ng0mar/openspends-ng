@@ -1,6 +1,7 @@
 """OpenSpends NG — FastAPI Application Entry Point"""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
@@ -39,14 +40,25 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS
+# CORS: reads are public, writes are token gated below
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Lock down in production
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def require_token_for_writes(request: Request, call_next):
+    """Public surface is read only. Ingestion and pipeline runs need INGEST_TOKEN."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return await call_next(request)
+    token = settings.INGEST_TOKEN
+    if not token or request.headers.get("x-ingest-token") != token:
+        return JSONResponse({"detail": "forbidden"}, status_code=403)
+    return await call_next(request)
 
 # Routes
 app.include_router(api_router, prefix="/v1")
@@ -55,29 +67,3 @@ app.include_router(api_router, prefix="/v1")
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "version": "0.1.0"}
-
-
-@app.get("/debug/db")
-async def debug_db():
-    """Test Supabase REST API connection."""
-    from app.core.supabase_client import SupabaseClient
-    from app.core.config import settings
-    
-    try:
-        client = SupabaseClient(
-            url=settings.SUPABASE_URL,
-            anon_key=settings.SUPABASE_KEY,
-            service_key=settings.SUPABASE_SERVICE_KEY
-        )
-        count = await client.count_projects()
-        return {
-            "status": "connected",
-            "project_count": count,
-            "supabase_url": settings.SUPABASE_URL
-        }
-    except Exception as e:
-        return {
-            "status": "error",
-            "message": str(e)[:200],
-            "supabase_url": settings.SUPABASE_URL
-        }

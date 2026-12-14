@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     # Extraction model
     EXTRACTION_MODEL: str = "openai/gpt-4o-mini"
 
+    # Shared secret required on every non-GET request
+    INGEST_TOKEN: str = ""
+
     @property
     def effective_extraction_key(self) -> str:
         """Return the extraction API key, falling back to OpenRouter key."""

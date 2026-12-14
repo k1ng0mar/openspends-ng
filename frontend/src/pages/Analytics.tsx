@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import { fetchProjects, formatNaira, type Project } from '../lib/api';
+import { fetchProjects, fetchProjectStats, formatNaira, type Project } from '../lib/api';
 
 type SortKey = 'count' | 'allocated' | 'spent' | 'variance';
 type PageSize = 50 | 100 | 250 | 500 | 1000;
 
 export default function AnalyticsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>('allocated');
   const [sortAsc, setSortAsc] = useState(false);
@@ -15,8 +16,9 @@ export default function AnalyticsPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const data = await fetchProjects();
-        setProjects(data);
+        const [data, stats] = await Promise.allSettled([fetchProjects(), fetchProjectStats()]);
+        if (data.status === 'fulfilled') setProjects(data.value);
+        if (stats.status === 'fulfilled') setTotal(stats.value.total_projects);
       } catch (err) {
         console.error('Failed to load analytics data:', err);
       } finally {
@@ -104,11 +106,12 @@ export default function AnalyticsPage() {
       {/* Header */}
       <section className="border-b border-edge bg-ivory-surface py-8">
         <div className="max-w-[1200px] mx-auto px-4">
-          <div className="text-label-caps text-ink-faint mb-2">VARIANCE AUDIT</div>
-          <h1 className="font-masthead text-3xl text-ink-deep">Analysis Dashboard</h1>
+          <div>
+          <h1 className="font-masthead text-3xl text-ink-deep">Analysis</h1>
           <p className="text-ink-muted mt-2">
-            Budget vs spending variance, ministry comparisons, and fiscal breakdowns.
+            Budget against spending, by ministry, with the variance stated per row.
           </p>
+          </div>
         </div>
       </section>
 
@@ -118,26 +121,25 @@ export default function AnalyticsPage() {
         </div>
       ) : (
         <>
-          {/* Summary Stats */}
+          {/* Summary line */}
           <section className="border-b border-edge bg-ivory-surface">
-            <div className="max-w-[1200px] mx-auto px-4 py-8">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-0 divide-x divide-y md:divide-y-0 divide-edge">
-                <div className="p-6">
-                  <div className="text-label-caps text-ink-muted mb-2">Total Tracked</div>
-                  <div className="text-data-lg text-ink-deep">{projects.length}</div>
-                  <div className="text-data-sm text-ink-faint mt-1">projects</div>
-                </div>
-                <div className="p-6">
-                  <div className="text-label-caps text-ink-muted mb-2">Total Allocated</div>
-                  <div className="text-data-lg text-ink-deep">{formatNaira(totalBudget)}</div>
-                  <div className="text-data-sm text-ink-faint mt-1">across all MDAs</div>
-                </div>
-                <div className="p-6">
-                  <div className="text-label-caps text-ink-muted mb-2">Total Spent</div>
-                  <div className="text-data-lg text-ink-deep">{formatNaira(totalSpent)}</div>
-                  <div className="text-data-sm text-ink-faint mt-1">actual expenditure</div>
-                </div>
-              </div>
+            <div className="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-ink-muted">
+              <span>
+                Sample{' '}
+                <span className="text-ink-deep tabular-nums font-medium">{projects.length.toLocaleString()}</span>
+                {total !== null ? ` of ${total.toLocaleString()}` : ''} projects
+              </span>
+              <span>
+                Allocated{' '}
+                <span className="text-ink-deep tabular-nums font-medium">{formatNaira(totalBudget)}</span>
+              </span>
+              <span>
+                Spent{' '}
+                <span className="text-ink-deep tabular-nums font-medium">{formatNaira(totalSpent)}</span>
+              </span>
+              <span className="text-ink-faint">
+                sums cover the loaded sample, not every record
+              </span>
             </div>
           </section>
 

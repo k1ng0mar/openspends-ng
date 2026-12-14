@@ -190,7 +190,7 @@ class SupabaseClient:
                 headers=self._count_headers(),
                 params={"select": "count"}
             )
-            if resp.status_code == 200:
+            if resp.is_success:
                 data = resp.json()
                 stats["total"] = data[0]["count"] if data else 0
 
@@ -200,7 +200,7 @@ class SupabaseClient:
                 headers=self._headers(),
                 params={"select": "amount", "amount": "gt.0", "limit": 10000}
             )
-            if resp.status_code == 200:
+            if resp.is_success:
                 amounts = [float(r["amount"]) for r in resp.json() if r.get("amount")]
                 if amounts:
                     stats["total_amount"] = sum(amounts)
@@ -214,7 +214,7 @@ class SupabaseClient:
                     headers=self._count_headers(),
                     params={"data_source": f"eq.{source_val}", "select": "count"}
                 )
-                if resp.status_code == 200:
+                if resp.is_success:
                     data = resp.json()
                     count = data[0]["count"] if data else 0
                     if count > 0:
