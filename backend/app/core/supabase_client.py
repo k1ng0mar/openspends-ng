@@ -19,6 +19,12 @@ class SupabaseClient:
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json"
         }
+
+    def _count_headers(self, use_service: bool = False) -> dict:
+        # PostgREST needs Prefer: count=exact for select=count queries
+        headers = self._headers(use_service)
+        headers["Prefer"] = "count=exact"
+        return headers
     
     async def get_projects(
         self,
@@ -108,7 +114,7 @@ class SupabaseClient:
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 f"{self.url}/rest/v1/projects",
-                headers=self._headers(),
+                headers=self._count_headers(),
                 params={"select": "count"}
             )
             response.raise_for_status()
@@ -181,7 +187,7 @@ class SupabaseClient:
             # Total count
             resp = await client.get(
                 f"{self.url}/rest/v1/contracts",
-                headers=self._headers(),
+                headers=self._count_headers(),
                 params={"select": "count"}
             )
             if resp.status_code == 200:
@@ -205,7 +211,7 @@ class SupabaseClient:
             for source_val in ["NOCOPO", "World Bank", "IATI"]:
                 resp = await client.get(
                     f"{self.url}/rest/v1/contracts",
-                    headers=self._headers(),
+                    headers=self._count_headers(),
                     params={"data_source": f"eq.{source_val}", "select": "count"}
                 )
                 if resp.status_code == 200:

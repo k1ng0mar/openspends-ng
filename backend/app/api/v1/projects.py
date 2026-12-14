@@ -83,7 +83,7 @@ async def get_project_stats(
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 f"{supabase.url}/rest/v1/projects",
-                headers=supabase._headers(use_service=True),
+                headers=supabase._count_headers(use_service=True),
                 params=params,
             )
             if response.status_code == 200:
