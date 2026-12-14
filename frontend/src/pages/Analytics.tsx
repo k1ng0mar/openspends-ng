@@ -102,11 +102,11 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-8">
+      <section className="border-b border-edge bg-ivory-surface py-8">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="text-label-caps text-ink-faint mb-2">VARIANCE AUDIT</div>
-          <h1 className="font-masthead text-3xl text-ivory-surface">Analysis Dashboard</h1>
-          <p className="text-ink-faint mt-2">
+          <h1 className="font-masthead text-3xl text-ink-deep">Analysis Dashboard</h1>
+          <p className="text-ink-muted mt-2">
             Budget vs spending variance, ministry comparisons, and fiscal breakdowns.
           </p>
         </div>

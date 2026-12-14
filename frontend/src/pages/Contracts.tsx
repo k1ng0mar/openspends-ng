@@ -34,38 +34,34 @@ export default function ContractsPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-6">
+      <section className="border-b border-edge bg-ivory-surface py-6">
         <div className="max-w-[1200px] mx-auto px-4">
-          <h1 className="font-masthead text-3xl text-ivory-surface">
-            Federal Procurement Contracts
+          <h1 className="font-masthead text-3xl text-ink-deep">
+            Procurement contracts
           </h1>
-          <p className="text-ink-faint mt-2">
+          <p className="text-ink-muted mt-2">
             {stats ? `${stats.total_contracts.toLocaleString()} contracts from NOCOPO OCDS ` : ''}
             {stats?.total_amount ? `\u00B7 ${formatNaira(stats.total_amount)} total` : ''}
           </p>
         </div>
       </section>
 
-      {/* Stats bar */}
+      {/* Stats summary */}
       {stats && (
         <section className="border-b border-edge">
-          <div className="max-w-[1200px] mx-auto px-4 py-3 grid grid-cols-4 gap-4 text-center">
-            <div>
-              <div className="text-label-caps text-ink-muted">Total Contracts</div>
-              <div className="font-mono text-lg text-ink-deep">{stats.total_contracts.toLocaleString()}</div>
-            </div>
-            <div>
-              <div className="text-label-caps text-ink-muted">Total Value</div>
-              <div className="font-mono text-lg text-ink-deep">{formatNaira(stats.total_amount || 0)}</div>
-            </div>
-            <div>
-              <div className="text-label-caps text-ink-muted">Average</div>
-              <div className="font-mono text-lg text-ink-deep">{formatNaira(stats.avg_amount || 0)}</div>
-            </div>
-            <div>
-              <div className="text-label-caps text-ink-muted">Largest</div>
-              <div className="font-mono text-lg text-ink-deep">{formatNaira(stats.max_amount || 0)}</div>
-            </div>
+          <div className="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-ink-muted">
+            <span>
+              Total value{' '}
+              <span className="text-ink-deep tabular-nums font-medium">{formatNaira(stats.total_amount || 0)}</span>
+            </span>
+            <span>
+              Average{' '}
+              <span className="text-ink-deep tabular-nums font-medium">{formatNaira(stats.avg_amount || 0)}</span>
+            </span>
+            <span>
+              Largest{' '}
+              <span className="text-ink-deep tabular-nums font-medium">{formatNaira(stats.max_amount || 0)}</span>
+            </span>
           </div>
         </section>
       )}
@@ -73,21 +69,28 @@ export default function ContractsPage() {
       {/* Source breakdown */}
       {stats && stats.source_breakdown.length > 0 && (
         <section className="border-b border-edge bg-parchment">
-          <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center">
-            <span className="text-label-caps text-ink-muted mr-2">Source:</span>
+          <div className="max-w-[1200px] mx-auto px-4 flex gap-1 items-center overflow-x-auto">
             <button
               onClick={() => { setSourceFilter(''); setPage(1); setSearchParams({}) }}
-              className={`px-3 py-1 font-mono text-xs border ${!sourceFilter ? 'bg-ink-deep text-ivory-surface border-edge' : 'border-ink-mid text-ink-mid'}`}
+              className={`px-3 py-2.5 text-sm border-b-2 -mb-px whitespace-nowrap transition-colors ${
+                !sourceFilter
+                  ? 'text-ink-deep font-semibold border-forest'
+                  : 'text-ink-muted border-transparent hover:text-ink-deep'
+              }`}
             >
-              All
+              All sources
             </button>
             {stats.source_breakdown.map(s => (
               <button
                 key={s.source}
                 onClick={() => { setSourceFilter(s.source); setPage(1); setSearchParams({ source: s.source }) }}
-                className={`px-3 py-1 font-mono text-xs border ${sourceFilter === s.source ? 'bg-ink-deep text-ivory-surface border-edge' : 'border-ink-mid text-ink-mid'}`}
+                className={`px-3 py-2.5 text-sm border-b-2 -mb-px whitespace-nowrap transition-colors ${
+                  sourceFilter === s.source
+                    ? 'text-ink-deep font-semibold border-forest'
+                    : 'text-ink-muted border-transparent hover:text-ink-deep'
+                }`}
               >
-                {s.source} ({s.count.toLocaleString()})
+                {s.source} <span className="text-ink-faint tabular-nums">{s.count.toLocaleString()}</span>
               </button>
             ))}
           </div>

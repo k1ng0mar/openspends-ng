@@ -1,59 +1,71 @@
-import { useState, useEffect } from 'react'
-import { fetchProjectStats, fetchContractStats, type ProjectStats } from '../../lib/api'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 export default function Header() {
-  const [ticker, setTicker] = useState({ projects: 0, contracts: 0, updated: '' })
-  const [loading, setLoading] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    Promise.all([
-      fetchProjectStats().catch(() => ({ total_projects: 0 }) as ProjectStats),
-      fetchContractStats().catch(() => ({ total_contracts: 0 })),
-    ]).then(([pStats, cStats]) => {
-      setTicker({
-        projects: pStats.total_projects,
-        contracts: cStats.total_contracts || 0,
-        updated: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-      })
-      setLoading(false)
-    }).catch(() => setLoading(false))
-  }, [])
+  const [query, setQuery] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const navItems = [
-    { href: '/', label: 'Home' },
     { href: '/ledger', label: 'Ledger' },
     { href: '/projects', label: 'Projects' },
     { href: '/contracts', label: 'Contracts' },
     { href: '/analytics', label: 'Analysis' },
   ]
 
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const q = query.trim()
+    navigate(q ? `/ledger?q=${encodeURIComponent(q)}` : '/ledger')
+    setMenuOpen(false)
+  }
+
+  const isActive = (href: string) =>
+    location.pathname === href || location.pathname.startsWith(`${href}/`)
+
   return (
     <header className="sticky top-0 z-50 bg-ivory-surface border-b border-edge">
-      <div className="max-w-[1200px] mx-auto px-4 h-14 flex items-center justify-between">
-        {/* Brand */}
-        <a href="/" className="font-masthead text-xl text-ink-deep">
+      <div className="max-w-[1200px] mx-auto px-4 h-16 flex items-center gap-6">
+        <Link
+          to="/"
+          className="font-masthead text-[19px] tracking-tight text-ink-deep whitespace-nowrap"
+        >
           OpenSpends<span className="text-forest">NG</span>
-        </a>
+        </Link>
 
-        {/* Desktop navigation */}
-        <nav className="hidden md:flex gap-1">
+        <nav className="hidden md:flex items-center gap-5">
           {navItems.map(({ href, label }) => (
-            <a
+            <Link
               key={href}
-              href={href}
-              className="px-3 py-1.5 text-nav-label text-ink-mid hover:bg-parchment hover:text-ink-deep transition-colors"
+              to={href}
+              className={`text-[14.5px] py-1 border-b-2 transition-colors ${
+                isActive(href)
+                  ? 'text-ink-deep font-semibold border-forest'
+                  : 'text-ink-muted border-transparent hover:text-ink-deep'
+              }`}
             >
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
 
-        {/* Menu button (mobile) */}
+        <form onSubmit={submit} role="search" className="ml-auto hidden md:block">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Find a project, ministry, state or contract"
+            aria-label="Search records"
+            className="w-[300px] h-9 px-3 text-sm bg-cream-page border border-edge rounded-md text-ink-deep placeholder:text-ink-faint focus:outline-none focus:border-forest focus:bg-ivory-surface focus:ring-1 focus:ring-forest/30"
+          />
+        </form>
+
         <button
           onClick={() => setMenuOpen(!menuOpen)}
-          className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 hover:bg-parchment transition-colors"
+          className="md:hidden ml-auto w-10 h-10 flex flex-col items-center justify-center gap-1.5 hover:bg-parchment rounded-md"
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
         >
           <span className={`block w-5 h-[2px] bg-ink-deep transition-transform ${menuOpen ? 'rotate-45 translate-y-[3.5px]' : ''}`} />
           <span className={`block w-5 h-[2px] bg-ink-deep transition-opacity ${menuOpen ? 'opacity-0' : ''}`} />
@@ -61,53 +73,31 @@ export default function Header() {
         </button>
       </div>
 
-      {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-edge bg-ivory-surface">
-          <nav className="flex flex-col px-4 py-2 divide-y divide-edge">
+        <div className="md:hidden border-t border-edge bg-ivory-surface px-4 py-3 space-y-3">
+          <form onSubmit={submit} role="search">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Find a project, ministry, state or contract"
+              aria-label="Search records"
+              className="w-full h-10 px-3 text-sm bg-cream-page border border-edge rounded-md text-ink-deep placeholder:text-ink-faint focus:outline-none focus:border-forest"
+            />
+          </form>
+          <nav className="flex flex-col divide-y divide-edge">
             {navItems.map(({ href, label }) => (
-              <a
+              <Link
                 key={href}
-                href={href}
+                to={href}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-nav-label text-ink-deep"
+                className="py-3 text-[15px] text-ink-deep"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
       )}
-
-      {/* Live data strip */}
-      <div className="bg-ink-deep text-ivory-surface py-2">
-        <div className="max-w-[1200px] mx-auto px-4">
-          <div className="flex gap-6 text-data-sm items-center">
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-forest" aria-hidden />
-              <span className="text-ink-faint">Live</span>
-            </span>
-            <a href="/ledger?type=project" className="whitespace-nowrap hover:underline underline-offset-2">
-              <span className="text-ink-faint">Projects</span>
-              <span className="ml-2 text-ivory-surface">
-                {loading ? '...' : ticker.projects.toLocaleString()}
-              </span>
-            </a>
-            <a href="/contracts" className="whitespace-nowrap hover:underline underline-offset-2">
-              <span className="text-ink-faint">Contracts</span>
-              <span className="ml-2 text-ivory-surface">
-                {loading ? '...' : ticker.contracts.toLocaleString()}
-              </span>
-            </a>
-            <span className="whitespace-nowrap hidden lg:inline">
-              <span className="text-ink-faint">Updated</span>
-              <span className="ml-2 text-ivory-surface">
-                {loading ? '...' : ticker.updated}
-              </span>
-            </span>
-          </div>
-        </div>
-      </div>
     </header>
   )
 }

@@ -5,7 +5,6 @@ export default function Footer() {
     { href: '/projects', label: 'Projects' },
     { href: '/contracts', label: 'Contracts' },
     { href: '/analytics', label: 'Analysis' },
-    { href: '/map', label: 'Map' },
   ]
 
   return (
@@ -16,7 +15,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-1">
             <p className="font-masthead text-lg text-ink-deep">
-              OpenSpends<span className="text-oxblood">NG</span>
+              OpenSpends<span className="text-forest">NG</span>
             </p>
             <p className="text-data-sm text-ink-muted max-w-xs">
               Public budget transparency for Nigerian citizens.
@@ -81,7 +80,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              GITHUB
+              GitHub
             </a>
             <span className="px-3 text-nav-label text-ink-muted">
               MIT

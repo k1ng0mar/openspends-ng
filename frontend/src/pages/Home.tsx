@@ -1,181 +1,271 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { fetchProjectStats, fetchContractStats, fetchProjects, formatNaira, type ProjectStats, type ContractStats } from '../lib/api'
+import type { FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  fetchProjectStats,
+  fetchContractStats,
+  fetchProjects,
+  fetchContracts,
+  formatNaira,
+  stateName,
+  type Project,
+  type Contract,
+} from '../lib/api'
+import { hasMapboxToken } from '../lib/mapbox'
 import ProjectMap from '../components/map/ProjectMap'
 
+interface RecordRow {
+  key: string
+  href: string
+  title: string
+  subtitle: string
+  state_id: number | null
+  source: string
+  date: string | null
+  amount: number | null
+}
+
+const SOURCES = [
+  { id: 'NOCOPO', label: 'NOCOPO OCDS', desc: 'Federal procurement, 2021 onward' },
+  { id: 'World Bank', label: 'World Bank', desc: 'Nigeria project portfolio' },
+  { id: 'budget_office', label: 'Budget Office', desc: 'Federal budget datasets' },
+  { id: 'tracka', label: 'Tracka', desc: 'Civic project tracking' },
+]
+
 export default function HomePage() {
-  const [projectStats, setProjectStats] = useState<ProjectStats | null>(null)
-  const [contractStats, setContractStats] = useState<ContractStats | null>(null)
-  const [mapProjects, setMapProjects] = useState<any[]>([])
+  const [rows, setRows] = useState<RecordRow[]>([])
+  const [sourceCounts, setSourceCounts] = useState<Record<string, number>>({})
+  const [summary, setSummary] = useState<{ projects: number; contracts: number; total: number | null } | null>(null)
+  const [mapProjects, setMapProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
-  const [mapLoading, setMapLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [query, setQuery] = useState('')
+  const navigate = useNavigate()
+
+  async function load() {
+    setLoading(true)
+    setFailed(false)
+
+    const [projectsRes, contractsRes, projectStatsRes, contractStatsRes] = await Promise.allSettled([
+      fetchProjects({ page: 1, page_size: 12 }),
+      fetchContracts({ page: 1, page_size: 12, sort_by: 'amount' }),
+      fetchProjectStats(),
+      fetchContractStats(),
+    ])
+
+    const projects: Project[] = projectsRes.status === 'fulfilled' ? projectsRes.value : []
+    const contracts: Contract[] = contractsRes.status === 'fulfilled' ? contractsRes.value : []
+
+    if (projectsRes.status === 'rejected' && contractsRes.status === 'rejected') {
+      setFailed(true)
+      setRows([])
+      setMapProjects([])
+      setLoading(false)
+      return
+    }
+
+    const merged: RecordRow[] = [
+      ...contracts.map((c) => ({
+        key: `contract-${c.id}`,
+        href: `/contracts/${c.id}`,
+        title: c.title || 'Untitled contract',
+        subtitle: c.supplier || 'Supplier not listed',
+        state_id: c.state_id,
+        source: c.data_source || 'Public record',
+        date: c.award_date,
+        amount: c.amount,
+      })),
+      ...projects.map((p) => ({
+        key: `project-${p.id}`,
+        href: `/projects/${p.id}`,
+        title: p.title || 'Untitled project',
+        subtitle: p.mda_name || 'Ministry not listed',
+        state_id: p.state_id,
+        source: p.source || 'Public record',
+        date: p.start_date,
+        amount: p.budget_allocated,
+      })),
+    ]
+      .sort((a, b) => (b.amount || 0) - (a.amount || 0))
+      .slice(0, 10)
+
+    setRows(merged)
+    setMapProjects(projects.filter((p) => p.latitude && p.longitude))
+
+    if (projectStatsRes.status === 'fulfilled') {
+      setSummary((prev) => ({
+        projects: projectStatsRes.value.total_projects,
+        contracts: prev?.contracts ?? 0,
+        total: prev?.total ?? null,
+      }))
+      const counts: Record<string, number> = {}
+      for (const s of projectStatsRes.value.source_breakdown || []) counts[s.source] = s.count
+      setSourceCounts(counts)
+    }
+    if (contractStatsRes.status === 'fulfilled') {
+      setSummary((prev) => ({
+        projects: prev?.projects ?? 0,
+        contracts: contractStatsRes.value.total_contracts,
+        total: contractStatsRes.value.total_amount,
+      }))
+    }
+
+    setLoading(false)
+  }
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const [pStats, cStats] = await Promise.all([
-          fetchProjectStats(),
-          fetchContractStats(),
-        ])
-        setProjectStats(pStats)
-        setContractStats(cStats)
-      } catch (err) {
-        console.error('Failed to load home data:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
-
-    // Also load geolocated projects for the mini map
-    async function loadMapData() {
-      try {
-        const data = await fetchProjects({ has_location: true, page_size: 100 })
-        setMapProjects(data || [])
-      } catch (err) {
-        console.error('Failed to load map data:', err)
-      } finally {
-        setMapLoading(false)
-      }
-    }
-    loadMapData()
+    load()
   }, [])
 
-  const projectCount = projectStats?.total_projects || 0
-  const contractCount = contractStats?.total_contracts || 0
-  const contractTotal = contractStats?.total_amount || 0
-  const sourceBreakdown = projectStats?.source_breakdown || []
-  const geolocated = mapProjects.filter((p: any) => p.latitude && p.longitude).length
+  function search(e: FormEvent) {
+    e.preventDefault()
+    const q = query.trim()
+    navigate(q ? `/ledger?q=${encodeURIComponent(q)}` : '/ledger')
+  }
+
+  const totalLabel = summary
+    ? `${summary.projects.toLocaleString()} projects, ${summary.contracts.toLocaleString()} contracts`
+    : 'Federal, state and local records'
 
   return (
     <div className="min-h-screen">
-      {/* === HERO: what this is, the money, the source === */}
-      <section className="bg-ink-deep py-10">
-        <div className="max-w-[1200px] mx-auto px-4 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="max-w-xl">
-            <h1 className="font-masthead text-4xl text-ivory-surface">
-              Where Nigeria&rsquo;s money goes.
-            </h1>
-            <p className="text-ink-faint mt-3 max-w-lg">
-              Federal, state, and local government spending tracked by ministry,
-              project, and location. Built from public records.
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="text-label-caps text-ink-faint">Total allocated</div>
-            <div className="font-mono text-5xl font-bold text-forest tabular-nums mt-1">
-              {loading ? '...' : formatNaira(contractTotal)}
-            </div>
-            <div className="text-data-sm text-ink-faint mt-2">
-              {loading ? '...' : `across ${projectCount.toLocaleString()} projects and ${contractCount.toLocaleString()} contracts`}
-            </div>
-          </div>
-        </div>
+      <section className="max-w-[1200px] mx-auto px-4 pt-12">
+        <h1 className="font-masthead text-[34px] leading-[1.15] text-ink-deep max-w-2xl">
+          Where Nigeria's money goes
+        </h1>
+        <p className="text-ink-muted mt-3 max-w-xl">
+          Every government project and procurement contract we can verify, in one ledger,
+          with the source and location attached to each line.
+        </p>
+
+        <form onSubmit={search} role="search" className="mt-6 flex gap-2 max-w-xl">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Ministry, contractor, state or keyword"
+            aria-label="Search the ledger"
+            className="flex-1 h-11 px-3.5 text-[15px] bg-ivory-surface border border-edge rounded-md text-ink-deep placeholder:text-ink-faint focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest/30"
+          />
+          <button
+            type="submit"
+            className="h-11 px-5 bg-forest text-white text-[15px] font-medium rounded-md hover:bg-forest/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
+          >
+            Search
+          </button>
+        </form>
+
+        <p className="text-sm text-ink-faint mt-3">
+          {loading ? 'Counting records' : totalLabel}
+          {summary?.total ? `, ${formatNaira(summary.total)} in recorded value` : ''}
+        </p>
       </section>
 
-      {/* === STAT GRID (all numbers link to their source) === */}
-      <section className="max-w-[1200px] mx-auto px-4 py-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Link to="/ledger?type=project" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
-            <div className="text-label-caps text-ink-muted mb-2">Projects tracked</div>
-            <div className="text-data-lg text-ink-deep">
-              {loading ? '...' : projectCount.toLocaleString()}
-            </div>
-            <div className="text-data-sm text-ink-faint mt-1">Federal and state</div>
-          </Link>
-
-          <Link to="/contracts" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
-            <div className="text-label-caps text-ink-muted mb-2">Procurement contracts</div>
-            <div className="text-data-lg text-ink-deep">
-              {loading ? '...' : contractCount.toLocaleString()}
-            </div>
-            <div className="text-data-sm text-ink-faint mt-1">Value: {formatNaira(contractTotal)}</div>
-          </Link>
-
-          <Link to="/ledger" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
-            <div className="text-label-caps text-ink-muted mb-2">Total allocated</div>
-            <div className="text-data-lg text-forest">
-              {loading ? '...' : formatNaira(contractTotal)}
-            </div>
-            <div className="text-data-sm text-ink-faint mt-1">From all tracked records</div>
-          </Link>
-
-          <Link to="/ledger" className="p-5 bg-ivory-surface border border-edge rounded-lg block hover:bg-parchment transition-colors">
-            <div className="text-label-caps text-ink-muted mb-2">Data sources</div>
-            <div className="text-data-lg text-ink-deep">
-              {loading ? '...' : sourceBreakdown.length}
-            </div>
-            <div className="text-data-sm text-ink-faint mt-1">Active procurement sources</div>
+      <section className="max-w-[1200px] mx-auto px-4 pt-10">
+        <div className="flex items-baseline justify-between gap-4 mb-3">
+          <h2 className="font-masthead text-xl text-ink-deep">Recent records</h2>
+          <Link to="/ledger" className="text-sm text-forest hover:underline underline-offset-2">
+            Open the full ledger
           </Link>
         </div>
-      </section>
 
-      {/* === SOURCES === */}
-      <section className="max-w-[1200px] mx-auto px-4 pb-10">
-        <h2 className="font-masthead text-2xl text-ink-deep mb-4">Data sources</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {sourceBreakdown.length > 0 ? (
-            sourceBreakdown.map((s) => (
-              <Link
-                key={s.source}
-                to={s.source === 'NOCOPO' ? '/contracts?source=NOCOPO' : `/ledger?source=${encodeURIComponent(s.source)}`}
-                className="border border-edge bg-ivory-surface rounded-lg p-4 block hover:bg-parchment transition-colors"
+        <div className="border border-edge bg-ivory-surface rounded-lg overflow-hidden">
+          {loading ? (
+            <div className="py-16 text-center text-sm text-ink-muted">Loading records</div>
+          ) : failed ? (
+            <div className="py-14 px-6 text-center">
+              <p className="text-ink-deep font-medium">Records unavailable</p>
+              <p className="text-sm text-ink-muted mt-1 max-w-md mx-auto">
+                The records API did not respond, so there is nothing to show. This is a
+                data service problem, not an empty ledger.
+              </p>
+              <button
+                onClick={load}
+                className="mt-4 h-9 px-4 border border-edge rounded-md text-sm text-ink-deep hover:bg-parchment"
               >
-                <div className="text-label-caps text-ink-muted mb-1">
-                  {sourceLabel(s.source)}
-                </div>
-                <div className="font-mono text-3xl font-bold text-ink-deep tabular-nums">
-                  {s.count.toLocaleString()}
-                </div>
-                <div className="text-data-sm text-ink-faint mt-1">
-                  {sourceDesc(s.source)}
-                </div>
-              </Link>
-            ))
+                Try again
+              </button>
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="py-14 px-6 text-center">
+              <p className="text-ink-deep font-medium">No records yet</p>
+              <p className="text-sm text-ink-muted mt-1">
+                Records appear here once an ingestion run has loaded them.
+              </p>
+            </div>
           ) : (
-            loading ? (
-              <div className="col-span-4 text-ink-muted text-sm py-8 text-center">
-                Loading source data
-              </div>
-            ) : (
-              <div className="col-span-4 text-ink-muted text-sm py-8 text-center">
-                No source data available
-              </div>
-            )
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-edge bg-cream-page">
+                    <th className="py-2.5 px-4 font-medium text-ink-muted">Record</th>
+                    <th className="py-2.5 px-4 font-medium text-ink-muted w-32">State</th>
+                    <th className="py-2.5 px-4 font-medium text-ink-muted w-40">Source</th>
+                    <th className="py-2.5 px-4 font-medium text-ink-muted w-28">Date</th>
+                    <th className="py-2.5 px-4 font-medium text-ink-muted text-right w-32">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr
+                      key={r.key}
+                      onClick={() => navigate(r.href)}
+                      className="border-b border-selection last:border-0 cursor-pointer hover:bg-parchment transition-colors"
+                    >
+                      <td className="py-3 px-4">
+                        <div className="text-ink-deep truncate max-w-[420px]">{r.title}</div>
+                        <div className="text-xs text-ink-faint truncate max-w-[420px]">{r.subtitle}</div>
+                      </td>
+                      <td className="py-3 px-4 text-ink-muted">{stateName(r.state_id)}</td>
+                      <td className="py-3 px-4 text-ink-muted">{r.source}</td>
+                      <td className="py-3 px-4 text-ink-muted whitespace-nowrap">
+                        {r.date ? r.date.slice(0, 10) : 'Not dated'}
+                      </td>
+                      <td className="py-3 px-4 text-right text-ink-deep tabular-nums whitespace-nowrap">
+                        {r.amount ? formatNaira(r.amount) : 'Not stated'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </section>
 
-      {/* === MAP PREVIEW === */}
-      <section className="max-w-[1200px] mx-auto px-4 pb-12">
-        <h2 className="font-masthead text-2xl text-ink-deep mb-4">Project map</h2>
-        <div className="border border-edge rounded-lg overflow-hidden relative bg-surface-low" style={{ height: '400px' }}>
-          <ProjectMap projects={mapProjects} />
-        </div>
-        <p className="text-data-sm text-ink-faint mt-2">
-          {mapLoading ? 'Loading map' : `${geolocated} projects with geolocation data`}
-        </p>
+      <section className="max-w-[1200px] mx-auto px-4 pt-10">
+        <h2 className="font-masthead text-xl text-ink-deep mb-3">Data sources</h2>
+        <ul className="border-t border-edge">
+          {SOURCES.map((s) => (
+            <li key={s.id} className="border-b border-edge py-3.5 flex items-baseline justify-between gap-4">
+              <div>
+                <Link
+                  to={s.id === 'NOCOPO' ? '/contracts' : `/ledger?source=${encodeURIComponent(s.id)}`}
+                  className="text-ink-deep font-medium hover:text-forest hover:underline underline-offset-2"
+                >
+                  {s.label}
+                </Link>
+                <p className="text-sm text-ink-muted mt-0.5">{s.desc}</p>
+              </div>
+              <span className="text-sm text-ink-muted tabular-nums whitespace-nowrap">
+                {sourceCounts[s.id] != null
+                  ? `${sourceCounts[s.id].toLocaleString()} records`
+                  : 'count unavailable'}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
+
+      {hasMapboxToken && mapProjects.length > 0 && (
+        <section className="max-w-[1200px] mx-auto px-4 pt-10 pb-14">
+          <h2 className="font-masthead text-xl text-ink-deep mb-3">Projects with a location</h2>
+          <div className="border border-edge rounded-lg overflow-hidden bg-surface-low" style={{ height: '360px' }}>
+            <ProjectMap projects={mapProjects} />
+          </div>
+        </section>
+      )}
+
+      <div className="pb-14" />
     </div>
   )
-}
-
-function sourceLabel(source: string): string {
-  switch (source) {
-    case 'NOCOPO': return 'NOCOPO OCDS'
-    case 'World Bank': return 'World Bank'
-    case 'budget_office': return 'Budget Office'
-    case 'tracka': return 'Tracka'
-    default: return source
-  }
-}
-
-function sourceDesc(source: string): string {
-  switch (source) {
-    case 'NOCOPO': return 'Federal procurement contracts'
-    case 'World Bank': return 'World Bank project portfolio in Nigeria'
-    case 'budget_office': return 'Federal budget datasets'
-    case 'tracka': return 'Civic project tracking'
-    default: return 'Public records'
-  }
 }

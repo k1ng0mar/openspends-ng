@@ -20,9 +20,9 @@ export default function ContractDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-2 border-edge bg-ink-deep py-6">
+        <section className="border-b border-edge bg-ivory-surface py-6">
           <div className="max-w-[800px] mx-auto px-4">
-            <div className="text-ink-faint mt-2">Loading contract record...</div>
+            <div className="text-ink-muted mt-2">Loading contract record...</div>
           </div>
         </section>
       </div>
@@ -32,10 +32,10 @@ export default function ContractDetailPage() {
   if (error || !contract) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-2 border-edge bg-ink-deep py-6">
+        <section className="border-b border-edge bg-ivory-surface py-6">
           <div className="max-w-[800px] mx-auto px-4">
-            <h1 className="font-masthead text-3xl text-ivory-surface">Contract Not Found</h1>
-            <p className="text-ink-faint mt-2">{error || 'No contract found with that ID'}</p>
+            <h1 className="font-masthead text-3xl text-ink-deep">Contract Not Found</h1>
+            <p className="text-ink-muted mt-2">{error || 'No contract found with that ID'}</p>
             <Link to="/contracts" className="text-ink-faint underline mt-4 inline-block">&larr; Back to contracts</Link>
           </div>
         </section>
@@ -61,7 +61,7 @@ export default function ContractDetailPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-6">
+      <section className="border-b border-edge bg-ivory-surface py-6">
         <div className="max-w-[800px] mx-auto px-4">
           <Link to="/contracts" className="text-ink-faint font-mono text-xs hover:underline">&larr; Back to Contracts</Link>
           <h1 className="font-masthead text-2xl text-ivory-surface mt-2">

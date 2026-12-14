@@ -56,10 +56,10 @@ export default function MdaDetailPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-8">
+      <section className="border-b border-edge bg-ivory-surface py-8">
         <div className="max-w-[1200px] mx-auto px-4">
           <div className="text-label-caps text-ink-faint mb-2">MINISTRY / DEPARTMENT / AGENCY</div>
-          <h1 className="font-masthead text-3xl text-ivory-surface">
+          <h1 className="font-masthead text-3xl text-ink-deep">
             {loading ? 'Loading...' : mda?.name || 'Unknown MDA'}
           </h1>
           <div className="flex gap-4 mt-2 text-data-sm text-ink-faint">

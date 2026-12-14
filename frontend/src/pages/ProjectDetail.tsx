@@ -20,9 +20,9 @@ export default function ProjectDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-2 border-edge bg-ink-deep py-6">
+        <section className="border-b border-edge bg-ivory-surface py-6">
           <div className="max-w-[800px] mx-auto px-4">
-            <div className="text-ink-faint mt-2">Loading project record...</div>
+            <div className="text-ink-muted mt-2">Loading project record...</div>
           </div>
         </section>
       </div>
@@ -32,10 +32,10 @@ export default function ProjectDetailPage() {
   if (error || !project) {
     return (
       <div className="min-h-screen">
-        <section className="border-b-2 border-edge bg-ink-deep py-6">
+        <section className="border-b border-edge bg-ivory-surface py-6">
           <div className="max-w-[800px] mx-auto px-4">
-            <h1 className="font-masthead text-3xl text-ivory-surface">Project Not Found</h1>
-            <p className="text-ink-faint mt-2">{error || 'No project found with that ID'}</p>
+            <h1 className="font-masthead text-3xl text-ink-deep">Project Not Found</h1>
+            <p className="text-ink-muted mt-2">{error || 'No project found with that ID'}</p>
             <Link to="/projects" className="text-ink-faint underline mt-4 inline-block">&larr; Back to projects</Link>
           </div>
         </section>
@@ -66,7 +66,7 @@ export default function ProjectDetailPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-6">
+      <section className="border-b border-edge bg-ivory-surface py-6">
         <div className="max-w-[800px] mx-auto px-4">
           <Link to="/projects" className="text-ink-faint font-mono text-xs hover:underline">&larr; Back to Projects</Link>
           <h1 className="font-masthead text-2xl text-ivory-surface mt-2">

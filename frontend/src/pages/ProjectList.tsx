@@ -37,34 +37,31 @@ export default function ProjectListPage() {
   return (
     <div className="min-h-screen bg-cream-page">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-8">
+      <section className="border-b border-edge bg-ivory-surface py-8">
         <div className="max-w-[1200px] mx-auto px-4">
-          <div className="text-label-caps text-ink-faint mb-2">PROJECT REGISTRY</div>
-          <h1 className="font-masthead text-3xl text-ivory-surface">Capital Projects</h1>
-          <p className="text-ink-faint mt-2">
-            Browse all tracked government projects by state and ministry.
+          <h1 className="font-masthead text-3xl text-ink-deep">Capital projects</h1>
+          <p className="text-ink-muted mt-2">
+            Tracked government projects, by state and ministry.
           </p>
         </div>
       </section>
 
       {/* Filters */}
       <section className="border-b border-edge bg-ivory-surface">
-        <div className="max-w-[1200px] mx-auto px-4 py-4">
-          <div className="flex gap-0 divide-x divide-edge">
-            {(['all', 'incomplete', 'completed'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setStatusFilter(f)}
-                className={`px-4 py-2 text-nav-label transition-colors ${
-                  statusFilter === f
-                    ? 'bg-ink-deep text-ivory-surface'
-                    : 'bg-transparent text-ink-deep hover:bg-selection'
-                }`}
-              >
-                {f === 'all' ? 'ALL' : f === 'incomplete' ? 'INCOMPLETE' : 'COMPLETED'}
-              </button>
-            ))}
-          </div>
+        <div className="max-w-[1200px] mx-auto px-4 flex gap-1">
+          {(['all', 'incomplete', 'completed'] as const).map((f) => (
+            <button
+              key={f}
+              onClick={() => setStatusFilter(f)}
+              className={`px-3 py-3 text-sm border-b-2 -mb-px transition-colors ${
+                statusFilter === f
+                  ? 'text-ink-deep font-semibold border-forest'
+                  : 'text-ink-muted border-transparent hover:text-ink-deep'
+              }`}
+            >
+              {f === 'all' ? 'All' : f === 'incomplete' ? 'Incomplete' : 'Completed'}
+            </button>
+          ))}
         </div>
       </section>
 

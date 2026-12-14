@@ -29,6 +29,7 @@ export default function LedgerPage() {
   const navigate = useNavigate()
   const urlSource = searchParams.get('source') || ''
   const urlType = searchParams.get('type') || ''
+  const urlQ = searchParams.get('q') || ''
 
   const [contracts, setContracts] = useState<Contract[]>([])
   const [projects, setProjects] = useState<any[]>([])
@@ -143,8 +144,18 @@ export default function LedgerPage() {
 
     // Sort: highest amount first
     result.sort((a, b) => (b.amount || 0) - (a.amount || 0))
-    return result
-  }, [projects, contracts, activeSource, activeType])
+
+    // Header search term filters the loaded page
+    const q = urlQ.trim().toLowerCase()
+    if (!q) return result
+    return result.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        r.subtitle.toLowerCase().includes(q) ||
+        r.source.toLowerCase().includes(q) ||
+        stateName(r.state_id).toLowerCase().includes(q)
+    )
+  }, [projects, contracts, activeSource, activeType, urlQ])
 
   /* Handle source tab click */
   const handleSourceClick = (sourceId: string) => {
@@ -153,6 +164,7 @@ export default function LedgerPage() {
     const params: Record<string, string> = {}
     if (sourceId) params.source = sourceId
     if (activeType !== 'all') params.type = activeType
+    if (urlQ) params.q = urlQ
     setSearchParams(params)
   }
 
@@ -163,38 +175,38 @@ export default function LedgerPage() {
     const params: Record<string, string> = {}
     if (activeSource) params.source = activeSource
     if (t !== 'all') params.type = t
+    if (urlQ) params.q = urlQ
     setSearchParams(params)
   }
 
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="border-b-2 border-edge bg-ink-deep py-6">
+      <section className="border-b border-edge bg-ivory-surface py-6">
         <div className="max-w-[1200px] mx-auto px-4">
-          <h1 className="font-masthead text-3xl text-ivory-surface">
-            Public Ledger
+          <h1 className="font-masthead text-3xl text-ink-deep">
+            Public ledger
           </h1>
-          <p className="text-ink-faint mt-2">
-            Unified view of all tracked government projects and procurement contracts
+          <p className="text-ink-muted mt-2">
+            Every tracked government project and procurement contract, newest and largest first.
           </p>
         </div>
       </section>
 
       {/* Type tabs */}
-      <section className="border-b border-edge bg-parchment">
-        <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center">
-          <span className="text-label-caps text-ink-muted mr-2">Record Type:</span>
+      <section className="border-b border-edge bg-ivory-surface">
+        <div className="max-w-[1200px] mx-auto px-4 flex gap-1 items-center">
           {(['all', 'project', 'contract'] as const).map(t => (
             <button
               key={t}
               onClick={() => handleTypeClick(t)}
-              className={`px-3 py-1 font-mono text-xs border ${
+              className={`px-3 py-3 text-sm border-b-2 -mb-px transition-colors ${
                 activeType === t
-                  ? 'bg-ink-deep text-ivory-surface border-edge'
-                  : 'border-ink-mid text-ink-mid'
+                  ? 'text-ink-deep font-semibold border-forest'
+                  : 'text-ink-muted border-transparent hover:text-ink-deep'
               }`}
             >
-              {t === 'all' ? 'ALL' : t === 'project' ? 'PROJECTS' : 'CONTRACTS'}
+              {t === 'all' ? 'All records' : t === 'project' ? 'Projects' : 'Contracts'}
             </button>
           ))}
         </div>
@@ -202,23 +214,43 @@ export default function LedgerPage() {
 
       {/* Source tabs */}
       <section className="border-b border-edge bg-cream-page">
-        <div className="max-w-[1200px] mx-auto px-4 py-2 flex gap-2 items-center overflow-x-auto">
-          <span className="text-label-caps text-ink-muted mr-2">Source:</span>
+        <div className="max-w-[1200px] mx-auto px-4 flex gap-1 items-center overflow-x-auto">
           {sourceTabs.map(s => (
             <button
               key={s.id}
               onClick={() => handleSourceClick(s.id)}
-              className={`px-3 py-1 font-mono text-xs border shrink-0 ${
+              className={`px-3 py-2.5 text-sm border-b-2 -mb-px whitespace-nowrap transition-colors ${
                 activeSource === s.id
-                  ? 'bg-ink-deep text-ivory-surface border-edge'
-                  : 'border-ink-mid text-ink-mid'
+                  ? 'text-ink-deep font-semibold border-forest'
+                  : 'text-ink-muted border-transparent hover:text-ink-deep'
               }`}
             >
-              {s.label}
+              {s.id === '' ? 'All sources' : s.label}
             </button>
           ))}
         </div>
       </section>
+
+      {urlQ && (
+        <section className="border-b border-edge bg-parchment">
+          <div className="max-w-[1200px] mx-auto px-4 py-2.5 flex items-center gap-3 text-sm">
+            <span className="text-ink-muted">
+              Filtered by <span className="text-ink-deep font-medium">"{urlQ}"</span>
+            </span>
+            <button
+              onClick={() => {
+                const params: Record<string, string> = {}
+                if (activeSource) params.source = activeSource
+                if (activeType !== 'all') params.type = activeType
+                setSearchParams(params)
+              }}
+              className="text-forest hover:underline underline-offset-2"
+            >
+              Clear
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Table */}
       <section className="max-w-[1200px] mx-auto px-4 py-6">
